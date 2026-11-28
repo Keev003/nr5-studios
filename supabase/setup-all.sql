@@ -1158,7 +1158,7 @@ insert into public.artists (id, profile_id, slug, name, bio, bio_en, image_url, 
   ('6f1c2c1e-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000002', 'aj', 'AJ',
    'Detaljerte fine line-motiver med mye bevegelse.',
    'Detailed fine-line designs full of movement.',
-   'https://images.unsplash.com/photo-1475403614135-5f1aa0eb5015?auto=format&fit=crop&w=800&q=75',
+   '/artists/aj.jpg',
    array['Fine line', 'Botanical'], 15, 2)
 on conflict (id) do nothing;
 

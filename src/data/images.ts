@@ -16,9 +16,9 @@ export const heroVideo = {
 
 export const images = {
   about: unsplash('1565058379802-bbe93b2f703a', 1200),
-  // The studio's own photo (public/artists); the others are still placeholders.
+  // The studio's own artist photos (public/artists).
   shmoky: '/artists/shmoky.jpg',
-  aj: unsplash('1475403614135-5f1aa0eb5015', 800),
+  aj: '/artists/aj.jpg',
 } as const
 
 export interface GalleryImage {
