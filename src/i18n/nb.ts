@@ -40,6 +40,8 @@ export const nb = {
     heroText: 'Et rolig, privat studio der hver tatovering tegnes fra bunnen av – sammen med deg, for deg.',
     meetArtists: 'Møt artistene',
     scrollDown: 'Bla ned',
+    pauseVideo: 'Sett videoen på pause',
+    playVideo: 'Spill av videoen',
     aboutEyebrow: 'Om studioet',
     aboutTitle: 'Et sted for personlig uttrykk',
     aboutP1: (name: string) =>

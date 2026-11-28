@@ -7,8 +7,14 @@ import type { Localized } from '@/i18n/localized'
 const unsplash = (id: string, width: number) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=75`
 
+/** Hero loop from the studio's own event footage (public/videos, encoded with ffmpeg, no audio). */
+export const heroVideo = {
+  webm: '/videos/hero.webm',
+  mp4: '/videos/hero.mp4',
+  poster: '/videos/hero-poster.jpg',
+} as const
+
 export const images = {
-  hero: unsplash('1552627019-947c3789ffb5', 2000),
   about: unsplash('1565058379802-bbe93b2f703a', 1200),
   shmoky: unsplash('1521119989659-a83eee488004', 800),
   aj: unsplash('1475403614135-5f1aa0eb5015', 800),
