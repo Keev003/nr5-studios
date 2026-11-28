@@ -42,6 +42,8 @@ export const en: Dictionary = {
     heroText: 'A calm, private studio where every tattoo is drawn from scratch – with you, for you.',
     meetArtists: 'Meet the artists',
     scrollDown: 'Scroll down',
+    pauseVideo: 'Pause the video',
+    playVideo: 'Play the video',
     aboutEyebrow: 'About the studio',
     aboutTitle: 'A place for personal expression',
     aboutP1: (name) =>
