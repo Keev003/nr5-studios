@@ -11,10 +11,10 @@ export const demoArtists: Artist[] = [
     id: '6f1c2c1e-0000-4000-8000-000000000001',
     slug: 'shmoky',
     name: 'Shmoky',
-    bio: 'Tunge, rene linjer og store prosjekter over flere økter.',
-    bioEn: 'Bold, clean lines and large projects over several sessions.',
+    bio: 'Fine line, script og realisme – presise linjer, personlig lettering og detaljerte motiver med dybde.',
+    bioEn: 'Fine line, script and realism – precise lines, personal lettering and detailed pieces with depth.',
     imageUrl: images.shmoky,
-    specialties: ['Blackwork', 'Neo-traditional'],
+    specialties: ['Fine line', 'Script', 'Realism'],
     bufferMinutes: 30,
   },
   {

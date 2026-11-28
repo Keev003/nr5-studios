@@ -21,10 +21,10 @@ export const artists: ArtistProfile[] = [
     name: 'Shmoky',
     role: { nb: 'Grunnlegger og tatovør', en: 'Founder and tattoo artist' },
     bio: {
-      nb: 'Shmoky har tatovert i over ti år og er kjent for tunge, rene linjer og store prosjekter som får tid til å vokse over flere økter. Liker å jobbe tett med kunden fra første skisse.',
-      en: 'Shmoky has been tattooing for more than ten years and is known for bold, clean lines and large projects that grow over several sessions. Loves working closely with the client from the very first sketch.',
+      nb: 'Shmoky jobber med fine line, script og realisme – fra tynne, presise linjer og personlig lettering til detaljerte motiver med dybde og myke skygger. Tar seg god tid til å finne riktig størrelse og plassering, så tatoveringen ser like skarp ut om mange år.',
+      en: 'Shmoky works in fine line, script and realism – from thin, precise lines and personal lettering to detailed pieces with depth and soft shading. Takes the time to find the right size and placement, so your tattoo stays just as sharp for years to come.',
     },
-    specialties: ['Blackwork', 'Neo-traditional', 'Large projects'],
+    specialties: ['Fine line', 'Script', 'Realism'],
     image: images.shmoky,
   },
   {

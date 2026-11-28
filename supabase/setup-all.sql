@@ -1151,10 +1151,10 @@ values (
 -- Artists, linked to their accounts
 insert into public.artists (id, profile_id, slug, name, bio, bio_en, image_url, specialties, buffer_minutes, sort_order) values
   ('6f1c2c1e-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'shmoky', 'Shmoky',
-   'Tunge, rene linjer og store prosjekter over flere økter.',
-   'Bold, clean lines and large projects over several sessions.',
+   'Shmoky jobber med fine line, script og realisme – fra tynne, presise linjer og personlig lettering til detaljerte motiver med dybde og myke skygger. Tar seg god tid til å finne riktig størrelse og plassering, så tatoveringen ser like skarp ut om mange år.',
+   'Shmoky works in fine line, script and realism – from thin, precise lines and personal lettering to detailed pieces with depth and soft shading. Takes the time to find the right size and placement, so your tattoo stays just as sharp for years to come.',
    '/artists/shmoky.jpg',
-   array['Blackwork', 'Neo-traditional'], 30, 1),
+   array['Fine line', 'Script', 'Realism'], 30, 1),
   ('6f1c2c1e-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000002', 'aj', 'AJ',
    'Detaljerte fine line-motiver med mye bevegelse.',
    'Detailed fine-line designs full of movement.',
