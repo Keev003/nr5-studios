@@ -10,9 +10,8 @@ export const studio = {
   /** Set to the logo file (e.g. '/logo.svg' in /public) when the real logo arrives. */
   logoUrl: null as string | null,
   tagline: 'Personlig kunst. Permanent uttrykk.',
-  address: { street: 'Grünerløkka 12', postalCode: '0552', city: 'Oslo' },
+  address: { street: 'Ammerudveien 22', postalCode: '0958', city: 'Oslo' },
   email: 'contact@nr5studios.no',
-  phone: '+47 400 00 000',
   /** `days` are keys into the `hours` section of the dictionaries; `null` hours means closed. */
   openingHours: [
     { days: 'weekdays', hours: '10:00–18:00' },

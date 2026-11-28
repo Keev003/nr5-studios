@@ -18,7 +18,7 @@ export function CancellationPolicy({ settings, headingLevel = 'h2', className }:
           <li key={rule}>{rule}</li>
         ))}
       </ul>
-      <p className={cn('mt-3')}>{t.cancellation.howTo(studio.email, studio.phone)}</p>
+      <p className={cn('mt-3')}>{t.cancellation.howTo(studio.email)}</p>
       <p className="mt-3 italic">{t.cancellation.closing}</p>
     </section>
   )

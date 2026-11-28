@@ -47,7 +47,7 @@ export const en: Dictionary = {
     aboutEyebrow: 'About the studio',
     aboutTitle: 'A place for personal expression',
     aboutP1: (name) =>
-      `${name} is a small, private tattoo studio in Grünerløkka, Oslo. We believe a great tattoo starts with a great conversation – about your story, the style you love and how the design will live on your body for years to come.`,
+      `${name} is a small, private tattoo studio in Ammerud, Oslo. We believe a great tattoo starts with a great conversation – about your story, the style you love and how the design will live on your body for years to come.`,
     aboutP2:
       'Whether it is your first small tattoo or a large project over several sessions, you get the same attention, precision and calm.',
     aboutImageAlt: 'Tattoo artist wearing gloves, working carefully on a client’s arm',
@@ -83,11 +83,11 @@ export const en: Dictionary = {
     ],
     startBooking: 'Start booking',
     contactEyebrow: 'Contact',
-    contactTitle: 'Visit the studio',
-    contactIntro: 'Questions before you book? Email or call us – we reply as quickly as we can.',
+    contactTitle: 'Get in touch',
+    contactIntro: 'Questions before you book? Send us an email – we reply as quickly as we can.',
     address: 'Address',
     showMap: 'Show on map',
-    emailPhone: 'Email and phone',
+    emailPhone: 'Send us an email',
     appointmentsOnly: 'By appointment only – no walk-ins.',
   },
   booking: {
@@ -234,7 +234,7 @@ export const en: Dictionary = {
     ],
     closing:
       'Thank you for understanding! I appreciate you respecting the cancellation terms, and I look forward to meeting you and creating your tattoo!',
-    howTo: (email, phone) => `To cancel, contact us at ${email} or ${phone}.`,
+    howTo: (email) => `To cancel, email us at ${email}.`,
     invoiceNote: 'The fee is never charged automatically. Any invoice is sent separately.',
   },
   notFound: { title: 'Page not found', text: 'The link may be wrong, or the page has moved.' },

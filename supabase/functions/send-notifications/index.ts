@@ -17,9 +17,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
 // Mirrors src/lib/config.ts.
 export const STUDIO = {
   name: 'Nr5 Studios',
-  address: 'Grünerløkka 12, 0552 Oslo',
+  address: 'Ammerudveien 22, 0958 Oslo',
   email: 'contact@nr5studios.no',
-  phone: '+47 400 00 000',
   timeZone: 'Europe/Oslo',
 }
 
@@ -180,7 +179,7 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
     const terms = en
       ? `Cancellation: free until ${s.cancellationDeadlineHours} hours before. Between ${s.cancellationDeadlineHours} and ${s.lateCancellationHours} hours before, ${s.lateCancellationPercent}% of the agreed amount is invoiced; less than ${s.lateCancellationHours} hours before or no-show, 100%.`
       : `Avbestilling: gratis frem til ${s.cancellationDeadlineHours} timer før. Mellom ${s.cancellationDeadlineHours} og ${s.lateCancellationHours} timer før faktureres ${s.lateCancellationPercent} % av avtalt beløp; under ${s.lateCancellationHours} timer før eller ved manglende oppmøte 100 %.`
-    const contact = en ? `Questions? Reply to ${STUDIO.email} or call ${STUDIO.phone}.` : `Spørsmål? Kontakt ${STUDIO.email} eller ring ${STUDIO.phone}.`
+    const contact = en ? `Questions? Email us at ${STUDIO.email}.` : `Spørsmål? Send en e-post til ${STUDIO.email}.`
     const firstName = b.customerName.split(' ')[0]
 
     switch (n.kind) {
@@ -335,7 +334,7 @@ export function buildEmail(n: Notification, b: BookingDetails, s: Settings, opts
           title: n.recipient === 'customer' ? `${b.serviceName} – ${STUDIO.name}` : `${b.serviceName} – ${b.customerName.split(' ')[0]}`,
           description:
             n.recipient === 'customer'
-              ? `${lang === 'en' ? 'Booking reference' : 'Bookingreferanse'}: ${b.reference}\nArtist: ${b.artistName}\n${STUDIO.email} / ${STUDIO.phone}`
+              ? `${lang === 'en' ? 'Booking reference' : 'Bookingreferanse'}: ${b.reference}\nArtist: ${b.artistName}\n${STUDIO.email}`
               : `Referanse: ${b.reference}\nSe detaljer i dashbordet.`,
           startsAt: new Date(b.startsAt),
           endsAt: new Date(b.endsAt),
