@@ -1,6 +1,7 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Images } from 'lucide-react'
 import { ButtonLink } from '@/components/ui'
 import { bookingLinkFor, type ArtistProfile } from '@/data/artists'
+import { galleryLinkFor, portfolios } from '@/data/portfolio'
 import { useI18n } from '@/i18n/useI18n'
 
 export function ArtistCard({ artist }: { artist: ArtistProfile }) {
@@ -24,9 +25,16 @@ export function ArtistCard({ artist }: { artist: ArtistProfile }) {
             <li key={s} className="rounded-full bg-olive-light px-3 py-1 text-xs font-medium text-olive-dark">{s}</li>
           ))}
         </ul>
-        <ButtonLink to={bookingLinkFor(artist.slug)} className="mt-8 self-start">
-          {t.home.bookWith(artist.name)} <ArrowRight className="size-4" aria-hidden />
-        </ButtonLink>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <ButtonLink to={bookingLinkFor(artist.slug)}>
+            {t.home.bookWith(artist.name)} <ArrowRight className="size-4" aria-hidden />
+          </ButtonLink>
+          {portfolios[artist.slug]?.length ? (
+            <ButtonLink to={galleryLinkFor(artist.slug)} variant="outline">
+              <Images className="size-4" aria-hidden /> {t.home.seeGallery}
+            </ButtonLink>
+          ) : null}
+        </div>
       </div>
     </article>
   )

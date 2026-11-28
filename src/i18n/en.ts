@@ -62,6 +62,11 @@ export const en: Dictionary = {
     artistsIntro:
       'Two artists with different styles and the same passion for the craft. Pick the one that suits your idea – or book a free consultation if you are unsure.',
     bookWith: (name) => `Book with ${name}`,
+    seeGallery: 'See gallery',
+    galleryOf: (name) => `Gallery – ${name}`,
+    galleryPageIntro: (name) => `A selection of tattoos made by ${name} at Nr5 Studios. Tap a picture to see it larger.`,
+    backToArtists: 'Back to the artists',
+    noGallery: 'This artist has no gallery yet.',
     stylesOf: (name) => `Styles ${name} works in`,
     portraitOf: (name) => `Portrait of tattoo artist ${name}`,
     galleryEyebrow: 'Our work',

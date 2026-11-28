@@ -60,6 +60,11 @@ export const nb = {
     artistsIntro:
       'To artister med ulike uttrykk og samme lidenskap for håndverket. Velg den som passer ideen din – eller book en gratis konsultasjon hvis du er usikker.',
     bookWith: (name: string) => `Book med ${name}`,
+    seeGallery: 'Se galleri',
+    galleryOf: (name: string) => `Galleri – ${name}`,
+    galleryPageIntro: (name: string) => `Et utvalg tatoveringer laget av ${name} hos Nr5 Studios. Trykk på et bilde for å se det større.`,
+    backToArtists: 'Tilbake til artistene',
+    noGallery: 'Denne artisten har ikke noe galleri ennå.',
     stylesOf: (name: string) => `Stilarter ${name} jobber med`,
     portraitOf: (name: string) => `Portrett av tatovøren ${name}`,
     galleryEyebrow: 'Vårt arbeid',
