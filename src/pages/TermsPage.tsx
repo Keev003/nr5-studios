@@ -80,7 +80,7 @@ export default function TermsPage() {
             {c.privacyText} <Link to="/personvern" className="text-olive underline">{c.privacyLink}</Link>.
           </p>
         </section>
-        <p className="text-sm">{studio.name} · {studio.email} · {studio.phone}</p>
+        <p className="text-sm">{studio.name} · {studio.email}</p>
       </div>
     </Container>
   )

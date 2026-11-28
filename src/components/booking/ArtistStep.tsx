@@ -20,7 +20,7 @@ export function ArtistStep({ artists, onNext }: { artists: Artist[]; onNext: () 
             label={artist.name}
             className="overflow-hidden p-0"
           >
-            <img src={artist.imageUrl} alt="" className="aspect-[4/3] w-full object-cover" />
+            <img src={artist.imageUrl} alt="" className="aspect-[4/3] w-full object-cover object-[50%_25%]" />
             <div className="p-5">
               <p className="font-display text-2xl">{artist.name}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{lang === 'en' ? (artist.bioEn ?? artist.bio) : artist.bio}</p>

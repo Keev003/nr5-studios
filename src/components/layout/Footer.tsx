@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Mail, MapPin, Phone } from 'lucide-react'
+import { Mail, MapPin } from 'lucide-react'
 import { FacebookIcon, InstagramIcon } from '@/components/ui/SocialIcons'
 import { Container } from '@/components/ui'
 import { useI18n } from '@/i18n/useI18n'
@@ -41,7 +41,6 @@ export function Footer() {
           <ul className="space-y-3 text-sm text-paper/80">
             <li className="flex gap-2.5"><MapPin className="size-4 shrink-0 translate-y-0.5" aria-hidden />{studio.address.street}, {studio.address.postalCode} {studio.address.city}</li>
             <li><a href={`mailto:${studio.email}`} className="flex gap-2.5 hover:text-paper"><Mail className="size-4 shrink-0 translate-y-0.5" aria-hidden />{studio.email}</a></li>
-            <li><a href={`tel:${studio.phone.replace(/\s/g, '')}`} className="flex gap-2.5 hover:text-paper"><Phone className="size-4 shrink-0 translate-y-0.5" aria-hidden />{studio.phone}</a></li>
           </ul>
         </div>
         <div>

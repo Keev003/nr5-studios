@@ -45,7 +45,7 @@ export const nb = {
     aboutEyebrow: 'Om studioet',
     aboutTitle: 'Et sted for personlig uttrykk',
     aboutP1: (name: string) =>
-      `${name} er et lite, privat tatoveringsstudio på Grünerløkka. Vi tror at en god tatovering starter med en god samtale – om historien din, stilen du liker og hvordan motivet skal leve på kroppen i mange år.`,
+      `${name} er et lite, privat tatoveringsstudio på Ammerud i Oslo. Vi tror at en god tatovering starter med en god samtale – om historien din, stilen du liker og hvordan motivet skal leve på kroppen i mange år.`,
     aboutP2:
       'Enten det er din første lille tatovering eller et stort prosjekt over flere økter, får du samme oppmerksomhet, presisjon og ro.',
     aboutImageAlt: 'Tatovør med hansker som jobber konsentrert på en kundes arm',
@@ -81,11 +81,11 @@ export const nb = {
     ],
     startBooking: 'Start booking',
     contactEyebrow: 'Kontakt',
-    contactTitle: 'Kom innom studioet',
-    contactIntro: 'Har du spørsmål før du booker? Send oss en e-post eller ring – vi svarer så raskt vi kan.',
+    contactTitle: 'Ta kontakt',
+    contactIntro: 'Har du spørsmål før du booker? Send oss en e-post – vi svarer så raskt vi kan.',
     address: 'Adresse',
     showMap: 'Vis i kart',
-    emailPhone: 'E-post og telefon',
+    emailPhone: 'Send oss en e-post',
     appointmentsOnly: 'Kun timebestilling – ingen drop-in.',
   },
   booking: {
@@ -233,7 +233,7 @@ export const nb = {
     ],
     closing:
       'Takk for forståelsen! Jeg setter pris på at du respekterer avbestillingsvilkårene, og jeg ser frem til å møte deg og gjennomføre tatoveringen!',
-    howTo: (email: string, phone: string) => `Avbestill ved å kontakte oss på ${email} eller ${phone}.`,
+    howTo: (email: string) => `Avbestill ved å sende en e-post til ${email}.`,
     invoiceNote: 'Gebyret trekkes ikke automatisk. Eventuell faktura sendes separat.',
   },
   notFound: { title: 'Siden finnes ikke', text: 'Lenken kan være feil, eller siden er flyttet.' },

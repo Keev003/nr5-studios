@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom'
-import { CalendarPlus, CheckCircle2, Clock, Home, Mail, MapPin, Phone } from 'lucide-react'
+import { CalendarPlus, CheckCircle2, Clock, Home, Mail, MapPin } from 'lucide-react'
 import { Alert, Button, ButtonLink, Card, Container } from '@/components/ui'
 import type { Dictionary } from '@/i18n/nb'
 import { useI18n } from '@/i18n/useI18n'
@@ -17,7 +17,7 @@ function downloadIcs(c: BookingConfirmation, t: Dictionary) {
     uid: `${c.reference}@nr5studios.no`,
     title: t.success.icsTitle(c.serviceName, c.artistName, studio.name),
     // Deliberately minimal: no personal details in calendar entries.
-    description: t.success.icsDescription(c.reference, c.artistName, `${studio.email} / ${studio.phone}`),
+    description: t.success.icsDescription(c.reference, c.artistName, studio.email),
     location: `${studio.name}, ${studioAddress}`,
     startsAt: new Date(c.startsAt),
     endsAt: new Date(c.endsAt),
@@ -72,7 +72,6 @@ export default function BookingSuccessPage() {
           <div className="space-y-2 p-6 text-sm text-muted">
             <p className="flex gap-2"><MapPin className="size-4 shrink-0 translate-y-0.5" aria-hidden />{studio.name}, {studioAddress}</p>
             <p className="flex gap-2"><Mail className="size-4 shrink-0 translate-y-0.5" aria-hidden />{studio.email}</p>
-            <p className="flex gap-2"><Phone className="size-4 shrink-0 translate-y-0.5" aria-hidden />{studio.phone}</p>
           </div>
         </Card>
       ) : (

@@ -12,7 +12,7 @@ export function ArtistCard({ artist }: { artist: ArtistProfile }) {
           src={artist.image}
           alt={t.home.portraitOf(artist.name)}
           loading="lazy"
-          className="aspect-[4/5] w-full object-cover grayscale transition duration-700 group-hover:scale-[1.03] group-hover:grayscale-0 sm:aspect-[4/3]"
+          className="aspect-[4/5] w-full object-cover object-[50%_25%] grayscale transition duration-700 group-hover:scale-[1.03] group-hover:grayscale-0 sm:aspect-[4/3]"
         />
       </div>
       <div className="flex flex-1 flex-col p-6 sm:p-8">
