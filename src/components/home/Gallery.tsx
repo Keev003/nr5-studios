@@ -31,7 +31,7 @@ export function Gallery() {
               aria-label={t.home.viewLarger(img.alt[lang])}
             >
               <img
-                src={img.thumb}
+                src={i === 0 ? img.src : img.thumb}
                 alt=""
                 loading="lazy"
                 className="aspect-square size-full object-cover transition duration-700 group-hover:scale-105"

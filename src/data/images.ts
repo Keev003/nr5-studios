@@ -1,8 +1,9 @@
 import type { Localized } from '@/i18n/localized'
+import { portfolios } from './portfolio'
 
 /**
- * Placeholder photography from Unsplash (free licence). Replace with the
- * studio's own images by swapping these URLs or importing local files.
+ * Placeholder photography from Unsplash (free licence), now only the About
+ * section. Replace it with a studio photo when one arrives.
  */
 const unsplash = (id: string, width: number) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=75`
@@ -28,18 +29,19 @@ export interface GalleryImage {
   artist: string
 }
 
-const gallery = (id: string, alt: Localized, artist: string): GalleryImage => ({
-  src: unsplash(id, 1600),
-  thumb: unsplash(id, 700),
-  alt,
-  artist,
-})
-
-export const galleryImages: GalleryImage[] = [
-  gallery('1598371839696-5c5bb00bdc28', { nb: 'Stor blomstertatovering over skulder og overarm', en: 'Large floral tattoo over shoulder and upper arm' }, 'Shmoky'),
-  gallery('1611501275019-9b5cda994e8d', { nb: 'Stor svart-og-grå tatovering med ornamentikk på ryggen', en: 'Large black-and-grey ornamental back piece' }, 'AJ'),
-  gallery('1562962230-16e4623d36e6', { nb: 'Fine-line blomstertatovering på underarmen', en: 'Fine-line floral tattoo on the forearm' }, 'AJ'),
-  gallery('1586243287039-23f4c8e2e7ab', { nb: 'Geometrisk mandala-tatovering mellom skulderbladene', en: 'Geometric mandala tattoo between the shoulder blades' }, 'Shmoky'),
-  gallery('1604374376934-2df6fad6519b', { nb: 'Fullarm med sammenhengende motiv i svart blekk', en: 'Full sleeve with a continuous design in black ink' }, 'Shmoky'),
-  gallery('1568515045052-f9a854d70bfd', { nb: 'Tatovør i arbeid med fargelegging av en arm', en: 'Tattoo artist at work shading an arm' }, 'AJ'),
+/**
+ * Homepage "Utvalgte tatoveringer": a hand-picked mix from the artists'
+ * galleries (src/data/portfolio.ts). Numbers are the photo numbers there;
+ * the first one is shown large on desktop.
+ */
+const featured: { artist: string; slug: string; pieces: number[] }[] = [
+  { artist: 'Shmoky', slug: 'shmoky', pieces: [3, 6, 4, 9, 7, 5] },
 ]
+
+export const galleryImages: GalleryImage[] = featured.flatMap(({ artist, slug, pieces }) =>
+  pieces.map((n) => {
+    const piece = portfolios[slug]?.[n - 1]
+    if (!piece) throw new Error(`Missing gallery photo ${slug} #${n}`)
+    return { ...piece, artist }
+  }),
+)
