@@ -12,6 +12,7 @@ const BookingSuccessPage = lazy(() => import('@/pages/BookingSuccessPage'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const TermsPage = lazy(() => import('@/pages/TermsPage'))
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'))
+const ArtistGalleryPage = lazy(() => import('@/pages/ArtistGalleryPage'))
 
 // Auth + dashboard (loads Supabase Auth only when needed).
 const AuthOutlet = lazy(() => import('@/contexts/AuthOutlet'))
@@ -33,6 +34,7 @@ const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/booking', element: withSuspense(<BookingPage />) },
       { path: '/booking/bekreftet/:reference', element: withSuspense(<BookingSuccessPage />) },
+      { path: '/galleri/:slug', element: withSuspense(<ArtistGalleryPage />) },
       { path: '/vilkar', element: withSuspense(<TermsPage />) },
       { path: '/personvern', element: withSuspense(<PrivacyPage />) },
       {
