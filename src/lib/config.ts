@@ -12,16 +12,16 @@ export const studio = {
   tagline: 'Personlig kunst. Permanent uttrykk.',
   address: { street: 'Ammerudveien 22', postalCode: '0958', city: 'Oslo' },
   email: 'contact@nr5studios.no',
-  /** `days` are keys into the `hours` section of the dictionaries; `null` hours means closed. */
-  openingHours: [
-    { days: 'weekdays', hours: '10:00–18:00' },
-    { days: 'saturday', hours: '11:00–16:00' },
-    { days: 'sunday', hours: null },
-  ] as const,
+  /**
+   * Opening hours in the footer – hidden while empty. Example:
+   *   { days: 'weekdays', hours: '10:00–18:00' }, { days: 'saturday', hours: '11:00–16:00' }, { days: 'sunday', hours: null }
+   * `days` is 'weekdays' | 'saturday' | 'sunday'; `hours: null` shows «Stengt».
+   */
+  openingHours: [] as { days: 'weekdays' | 'saturday' | 'sunday'; hours: string | null }[],
+  /** Full profile links, e.g. 'https://www.instagram.com/nr5studios'. Icons only show for links that are set. */
   social: {
-    instagram: 'https://instagram.com/',
-    facebook: 'https://facebook.com/',
-    tiktok: 'https://tiktok.com/',
+    instagram: null as string | null,
+    facebook: null as string | null,
   },
   timeZone: 'Europe/Oslo',
 } as const
@@ -32,6 +32,6 @@ export const bookingDefaults = {
   lateCancellationPercent: 50,
   policyVersion: '2026-11-04',
   minimumAge: 18,
-  /** Placeholder until the studio supplies its real consent form. */
-  guardianConsentFormUrl: '/samtykkeskjema-placeholder.pdf',
+  /** Empty until the studio adds its consent form (Dashboard → Studio). Until then the studio sends it by email. */
+  guardianConsentFormUrl: '',
 } as const

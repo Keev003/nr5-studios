@@ -122,6 +122,12 @@ transaction: everything or nothing). Existing project: run only the migrations n
 | `…06_profile_on_role_update.sql` | Staff profile when the role is set after sign-up (admin API order) |
 | `…07_notifications.sql` | Email outbox, retries, customer language |
 | `…08_cancellation_tiers.sql` | Studio's tiered cancellation terms (48 h free / 50 % / 100 %), terms version 2026-11-04 |
+| `…09_consent_form_optional.sql` | No placeholder consent form; an empty link means the studio emails it |
+
+**Launch cleanup (live database, once):** [`supabase/launch-cleanup.sql`](supabase/launch-cleanup.sql) deletes the
+test bookings, the example working hours/vacation and the three `@nr5studios.test` logins, and keeps the services,
+terms, artist profiles and real logins. It is covered by `supabase/tests/launch-cleanup.test.ts`. `seed.sql` is for
+local development and tests only – never run it on the live database.
 
 Customers create bookings only through `create_booking()` (`SECURITY DEFINER`): prices, durations and statuses are
 decided in the database, never trusted from the browser.
@@ -253,16 +259,29 @@ supabase/
 
 ## Before launch (open tasks)
 
+**Clean-up and accounts**
+- [ ] Run [`supabase/launch-cleanup.sql`](supabase/launch-cleanup.sql) in the SQL Editor, then empty the
+  `reference-images` bucket (Storage → select all → Delete).
+- [ ] Redeploy the Edge Functions `admin-users` and `send-notifications` (both changed).
+- [ ] Give Shmoky and AJ logins: Dashboard → Studio → *Legg til person*, name exactly «Shmoky» / «AJ» – the login is
+  linked to the existing artist profile.
+- [ ] Each artist enters their working hours (Dashboard → Tilgjengelighet). **No times are bookable until they do.**
 - [ ] **Create the mailbox `contact@nr5studios.no`** (domene.no → kontrollpanel → E-postkontoer). It is the studio
   address on the site and the reply-to of every booking email; until it exists, replies bounce.
-- [ ] Remove `EMAIL_TEST_RECIPIENT` from the Edge Function secrets once the test emails look right.
-- [ ] **Privacy policy:** confirm retention periods with the studio and set up the deletion it promises (bookings after
-  12 months, reference images after 3 months) – e.g. a scheduled job – or adjust the text.
-- [ ] Confirm the draft sections of the booking terms (booking, age, health).
-- [ ] Delete or change the seeded test users and their passwords.
-- [ ] Remove setup-verification bookings:
-  `delete from public.bookings where customer_email like 'verifisering%@example.com';`
+- [ ] Remove `EMAIL_TEST_RECIPIENT` from the Edge Function secrets – until then every email goes to the test address,
+  not to customers.
+
+**Real content from the studio**
+- [ ] Prices, durations and descriptions of the services (Dashboard → Tjenester).
+- [ ] Opening hours and Instagram/Facebook links – `studio.openingHours` and `studio.social` in
+  [`src/lib/config.ts`](src/lib/config.ts). Both are hidden on the site while empty.
+- [ ] Guardian consent form – upload the PDF somewhere public (or to `public/`) and paste the link in Dashboard →
+  Studio. Until then under-18s are told the studio emails it.
+- [ ] Confirm the draft sections of the booking terms (booking, age, health) in
+  [`src/pages/TermsPage.tsx`](src/pages/TermsPage.tsx) and the privacy retention periods in
+  [`src/pages/PrivacyPage.tsx`](src/pages/PrivacyPage.tsx), then remove their "draft" notes.
+- [ ] Set up the deletion the privacy policy promises (bookings after 12 months, reference images after 3 months) –
+  e.g. a scheduled job – or adjust the text.
+- [ ] Logo in the site header (`studio.logoUrl` in `src/lib/config.ts`; the gold logo is in `public/brand/`).
+- [ ] Studio photo for the About section if wanted (now the gold logo).
 - [ ] Clean up orphaned uploads in `reference-images/uploads` (from abandoned bookings) – e.g. a scheduled job.
-- [ ] Studio's own logo, photos, address, phone and opening hours (planned together with the layout redesign).
-- [ ] Real guardian consent form (replace `public/samtykkeskjema-placeholder.pdf`).
-- [ ] Official prices.

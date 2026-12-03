@@ -92,6 +92,18 @@ Deno.serve(async (req) => {
 
       if (isArtist) {
         const slug = slugify(String(body.slug ?? '') || fullName) || `artist-${created.user.id.slice(0, 8)}`
+
+        // An existing artist without a login (same name) gets this login instead of a duplicate,
+        // keeping their bio, photo, hours and bookings.
+        const { data: existing } = await admin.from('artists').select('id, profile_id').eq('slug', slug).maybeSingle()
+        if (existing && !existing.profile_id) {
+          const { error: linkError } = await admin.from('artists').update({ profile_id: created.user.id }).eq('id', existing.id)
+          if (linkError) {
+            await admin.auth.admin.deleteUser(created.user.id)
+            return fail('create_failed')
+          }
+          return json({ userId: created.user.id, linkedExisting: true })
+        }
         const { data: last } = await admin.from('artists').select('sort_order').order('sort_order', { ascending: false }).limit(1)
         const { error: artistError } = await admin.from('artists').insert({
           profile_id: created.user.id,

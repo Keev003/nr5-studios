@@ -26,8 +26,10 @@ export interface BookingRepository {
 }
 
 /**
- * Supabase when credentials are present, unless VITE_DATA_SOURCE=demo forces
- * the in-browser demo (handy for presenting without a network).
+ * Always Supabase in production builds. Local development (npm run dev) falls
+ * back to the in-browser demo catalogue when Supabase isn't configured, or
+ * when VITE_DATA_SOURCE=demo – so test data can never reach real customers.
  */
-export const isDemoData = !isSupabaseConfigured || import.meta.env.VITE_DATA_SOURCE === 'demo'
+export const isDemoData =
+  import.meta.env.DEV && (!isSupabaseConfigured || import.meta.env.VITE_DATA_SOURCE === 'demo')
 export const bookingRepository: BookingRepository = isDemoData ? demoRepository : supabaseRepository

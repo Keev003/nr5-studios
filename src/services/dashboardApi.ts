@@ -275,7 +275,7 @@ export async function listTeam(): Promise<TeamMember[]> {
 }
 
 /** Calls the admin-users Edge Function. Throws with the function's error code. */
-export async function adminUsers(body: Record<string, unknown>): Promise<{ userId?: string }> {
+export async function adminUsers(body: Record<string, unknown>): Promise<{ userId?: string; linkedExisting?: boolean }> {
   const { data, error } = await sb().functions.invoke('admin-users', { body })
   if (error) {
     // The function replies with { error: code } on 4xx.

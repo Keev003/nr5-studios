@@ -20,14 +20,20 @@ export function Contact() {
             <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </a>
         </div>
-        <div className="flex gap-2">
-          <a href={studio.social.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="flex size-11 items-center justify-center rounded-full border border-line hover:border-olive hover:text-olive">
-            <InstagramIcon className="size-5" aria-hidden />
-          </a>
-          <a href={studio.social.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="flex size-11 items-center justify-center rounded-full border border-line hover:border-olive hover:text-olive">
-            <FacebookIcon className="size-5" aria-hidden />
-          </a>
-        </div>
+        {(studio.social.instagram || studio.social.facebook) && (
+          <div className="flex gap-2">
+            {studio.social.instagram && (
+              <a href={studio.social.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="flex size-11 items-center justify-center rounded-full border border-line hover:border-olive hover:text-olive">
+                <InstagramIcon className="size-5" aria-hidden />
+              </a>
+            )}
+            {studio.social.facebook && (
+              <a href={studio.social.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="flex size-11 items-center justify-center rounded-full border border-line hover:border-olive hover:text-olive">
+                <FacebookIcon className="size-5" aria-hidden />
+              </a>
+            )}
+          </div>
+        )}
       </Card>
     </Section>
   )

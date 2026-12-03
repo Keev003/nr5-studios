@@ -51,7 +51,6 @@ export const en: Dictionary = {
     aboutP2:
       'Whether it is your first small tattoo or a large project over several sessions, you get the same attention, precision and calm.',
     aboutImageAlt: 'The Nr5 Studios logo: gold lettering with a crown on an olive-green background',
-    yearsExperience: 'years of experience',
     values: [
       { title: 'Unique designs', text: 'No flash off the wall – every design is drawn for you and your body.' },
       { title: 'Safe hygiene', text: 'Single-use equipment, sterilisation and routines that follow current regulations.' },
@@ -71,7 +70,7 @@ export const en: Dictionary = {
     portraitOf: (name) => `Portrait of tattoo artist ${name}`,
     galleryEyebrow: 'Our work',
     galleryTitle: 'Selected tattoos',
-    galleryIntro: 'A small selection from the studio. Follow us on Instagram for recent work.',
+    galleryIntro: 'A small selection from the studio. See each artist’s full gallery under Artists.',
     viewLarger: (alt) => `View larger: ${alt}`,
     by: (artist) => `by ${artist}`,
     lightbox: 'Image viewer',
@@ -196,6 +195,7 @@ export const en: Dictionary = {
       `You will be ${age} on the appointment date. Clients under ${min} need written consent from a parent or guardian. Your booking is therefore registered as a request and is not confirmed until the studio has reviewed it and received signed consent.`,
     mayDecline: 'The studio may decline the appointment if the tattoo is not suitable, even with consent.',
     downloadForm: 'Download consent form (PDF)',
+    formByEmail: 'The studio will email you the consent form.',
   },
   validation: {
     fullName: 'Enter your full name',

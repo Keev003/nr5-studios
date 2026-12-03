@@ -77,7 +77,7 @@ export function StudioSettingsForm() {
             <option value="pending_with_guardian_consent">Kan sende forespørsel (krever samtykke og godkjenning)</option>
             <option value="reject">Kan ikke booke</option>
           </SelectField>
-          <InputField label="Lenke til samtykkeskjema" value={settings.guardianConsentFormUrl} onChange={(e) => set('guardianConsentFormUrl', e.target.value)} className="sm:col-span-2" />
+          <InputField label="Lenke til samtykkeskjema" value={settings.guardianConsentFormUrl} onChange={(e) => set('guardianConsentFormUrl', e.target.value)} className="sm:col-span-2" hint="La stå tom til dere har et skjema – da får kunden beskjed om at studioet sender det på e-post." />
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-3">
