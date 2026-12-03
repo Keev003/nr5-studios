@@ -48,7 +48,7 @@ export const nb = {
       `${name} er et lite, privat tatoveringsstudio på Ammerud i Oslo. Vi tror at en god tatovering starter med en god samtale – om historien din, stilen du liker og hvordan motivet skal leve på kroppen i mange år.`,
     aboutP2:
       'Enten det er din første lille tatovering eller et stort prosjekt over flere økter, får du samme oppmerksomhet, presisjon og ro.',
-    aboutImageAlt: 'Tatovør med hansker som jobber konsentrert på en kundes arm',
+    aboutImageAlt: 'Nr5 Studios-logoen: gullbokstaver med krone på olivengrønn bakgrunn',
     yearsExperience: 'år med erfaring',
     values: [
       { title: 'Unike design', text: 'Ingen flash fra veggen – hvert motiv tegnes for deg og kroppen din.' },

@@ -50,7 +50,7 @@ export const en: Dictionary = {
       `${name} is a small, private tattoo studio in Ammerud, Oslo. We believe a great tattoo starts with a great conversation – about your story, the style you love and how the design will live on your body for years to come.`,
     aboutP2:
       'Whether it is your first small tattoo or a large project over several sessions, you get the same attention, precision and calm.',
-    aboutImageAlt: 'Tattoo artist wearing gloves, working carefully on a client’s arm',
+    aboutImageAlt: 'The Nr5 Studios logo: gold lettering with a crown on an olive-green background',
     yearsExperience: 'years of experience',
     values: [
       { title: 'Unique designs', text: 'No flash off the wall – every design is drawn for you and your body.' },

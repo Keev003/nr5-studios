@@ -9,7 +9,7 @@ export function About() {
     <Section id="om-oss" tone="paper">
       <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <div className="relative">
-          <img src={images.about} alt={t.home.aboutImageAlt} loading="lazy" className="aspect-[4/5] max-h-[560px] w-full rounded-card object-cover" />
+          <img src={images.about} alt={t.home.aboutImageAlt} loading="lazy" width={1159} height={802} className="aspect-[1159/802] w-full rounded-card object-cover shadow-card" />
           <div className="absolute -bottom-6 -right-2 hidden rounded-card bg-olive px-6 py-5 text-paper shadow-card sm:block lg:-right-8">
             <p className="font-display text-4xl font-light">10+</p>
             <p className="text-sm text-paper">{t.home.yearsExperience}</p>

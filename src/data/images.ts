@@ -1,13 +1,6 @@
 import type { Localized } from '@/i18n/localized'
 import { portfolios } from './portfolio'
 
-/**
- * Placeholder photography from Unsplash (free licence), now only the About
- * section. Replace it with a studio photo when one arrives.
- */
-const unsplash = (id: string, width: number) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=75`
-
 /** Hero loop from the studio's own event footage (public/videos, encoded with ffmpeg, no audio). */
 export const heroVideo = {
   webm: '/videos/hero.webm',
@@ -16,7 +9,8 @@ export const heroVideo = {
 } as const
 
 export const images = {
-  about: unsplash('1565058379802-bbe93b2f703a', 1200),
+  // The studio's gold logo on olive (public/brand, black frame cropped off).
+  about: '/brand/nr5-logo-gold.jpg',
   // The studio's own artist photos (public/artists).
   shmoky: '/artists/shmoky.jpg',
   aj: '/artists/aj.jpg',
