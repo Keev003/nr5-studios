@@ -19,9 +19,13 @@ export function AgeNotice({ check, settings }: { check: AgeCheck; settings: Stud
     <Alert tone="warning" title={t.age.consentTitle}>
       <p>{t.age.consentText(check.age, settings.minimumAge)}</p>
       <p className="mt-1">{t.age.mayDecline}</p>
-      <a href={settings.guardianConsentFormUrl} download className="mt-3 inline-flex items-center gap-1.5 font-semibold text-ink underline underline-offset-4">
-        <Download className="size-4" aria-hidden /> {t.age.downloadForm}
-      </a>
+      {settings.guardianConsentFormUrl ? (
+        <a href={settings.guardianConsentFormUrl} download className="mt-3 inline-flex items-center gap-1.5 font-semibold text-ink underline underline-offset-4">
+          <Download className="size-4" aria-hidden /> {t.age.downloadForm}
+        </a>
+      ) : (
+        <p className="mt-1">{t.age.formByEmail}</p>
+      )}
     </Alert>
   )
 }

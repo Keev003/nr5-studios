@@ -154,7 +154,7 @@ interface Content {
   intro: string[]
   rows: [string, string][]
   notes: string[]
-  link?: { label: string; href: string }
+  link?: { label: string; href: string } | null
   ics: 'REQUEST' | 'CANCEL' | null
 }
 
@@ -195,8 +195,12 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
                 : 'Timen er ikke bekreftet ennå. Fordi du er under aldersgrensen, trenger studioet signert samtykke fra foresatte og vil vurdere forespørselen. Du får en ny e-post med kalenderinvitasjon når timen er godkjent.',
             ],
             rows,
-            notes: [contact],
-            link: { label: en ? 'Download consent form' : 'Last ned samtykkeskjema', href: absolute(s.guardianConsentFormUrl, siteUrl) },
+            notes: s.guardianConsentFormUrl
+              ? [contact]
+              : [en ? 'The studio will email you the consent form.' : 'Studioet sender deg samtykkeskjemaet på e-post.', contact],
+            link: s.guardianConsentFormUrl
+              ? { label: en ? 'Download consent form' : 'Last ned samtykkeskjema', href: absolute(s.guardianConsentFormUrl, siteUrl) }
+              : null,
             ics: null,
           }
         }
@@ -416,7 +420,7 @@ export async function handler(req: Request): Promise<Response> {
     cancellationDeadlineHours: settingsRow?.cancellation_deadline_hours ?? 48,
     lateCancellationHours: settingsRow?.late_cancellation_hours ?? 24,
     lateCancellationPercent: settingsRow?.late_cancellation_percent ?? 50,
-    guardianConsentFormUrl: settingsRow?.guardian_consent_form_url ?? '/samtykkeskjema-placeholder.pdf',
+    guardianConsentFormUrl: settingsRow?.guardian_consent_form_url ?? '',
   }
 
   let sent = 0

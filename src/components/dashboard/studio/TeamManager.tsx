@@ -68,9 +68,11 @@ function AddMemberModal({ open, onClose, onCreated }: { open: boolean; onClose: 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  const [linkedExisting, setLinkedExisting] = useState(false)
 
   const close = () => {
     setName('')
+    setLinkedExisting(false)
     setEmail('')
     setRole('artist')
     setPassword(generatePassword())
@@ -84,7 +86,7 @@ function AddMemberModal({ open, onClose, onCreated }: { open: boolean; onClose: 
     setSaving(true)
     setError(null)
     try {
-      await adminUsers({
+      const result = await adminUsers({
         action: 'create',
         email,
         fullName: name,
@@ -92,6 +94,7 @@ function AddMemberModal({ open, onClose, onCreated }: { open: boolean; onClose: 
         isArtist: role !== 'admin',
         password,
       })
+      setLinkedExisting(result.linkedExisting === true)
       setDone(true)
       onCreated()
     } catch (err) {
@@ -106,7 +109,12 @@ function AddMemberModal({ open, onClose, onCreated }: { open: boolean; onClose: 
       {done ? (
         <>
           <Credentials email={email} password={password} />
-          {role !== 'admin' && (
+          {role !== 'admin' && linkedExisting && (
+            <p className="mt-4 text-sm text-muted">
+              Innloggingen er koblet til den eksisterende artistprofilen til {name}, med bilde, tekst, arbeidstider og avtaler.
+            </p>
+          )}
+          {role !== 'admin' && !linkedExisting && (
             <p className="mt-4 text-sm text-muted">
               Artisten er skjult på nettsiden til du trykker «Vis på nettsiden» – gjerne etter at bilde, tekst og arbeidstider er lagt inn.
             </p>
@@ -118,7 +126,7 @@ function AddMemberModal({ open, onClose, onCreated }: { open: boolean; onClose: 
       ) : (
         <form onSubmit={submit} className="space-y-4">
           {error && <Alert tone="error">{error}</Alert>}
-          <InputField label="Navn" required value={name} maxLength={60} onChange={(e) => setName(e.target.value)} hint="Brukes som artistnavn på nettsiden" />
+          <InputField label="Navn" required value={name} maxLength={60} onChange={(e) => setName(e.target.value)} hint="Brukes som artistnavn på nettsiden. Skriv navnet til en eksisterende artist (f.eks. «Shmoky») for å gi den artisten innlogging." />
           <InputField label="E-post" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} hint="Brukes til innlogging" />
           <SelectField label="Rolle" value={role} onChange={(e) => setRole(e.target.value as RoleChoice)}>
             <option value="artist">Artist – styrer egen kalender og egne avtaler</option>

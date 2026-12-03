@@ -49,7 +49,6 @@ export const nb = {
     aboutP2:
       'Enten det er din første lille tatovering eller et stort prosjekt over flere økter, får du samme oppmerksomhet, presisjon og ro.',
     aboutImageAlt: 'Nr5 Studios-logoen: gullbokstaver med krone på olivengrønn bakgrunn',
-    yearsExperience: 'år med erfaring',
     values: [
       { title: 'Unike design', text: 'Ingen flash fra veggen – hvert motiv tegnes for deg og kroppen din.' },
       { title: 'Trygg hygiene', text: 'Engangsutstyr, sterilisering og rutiner som følger gjeldende forskrifter.' },
@@ -69,7 +68,7 @@ export const nb = {
     portraitOf: (name: string) => `Portrett av tatovøren ${name}`,
     galleryEyebrow: 'Vårt arbeid',
     galleryTitle: 'Utvalgte tatoveringer',
-    galleryIntro: 'Et lite utvalg fra studioet. Følg oss på Instagram for nyere arbeid.',
+    galleryIntro: 'Et lite utvalg fra studioet. Se hele galleriet til hver artist under Artistene.',
     viewLarger: (alt: string) => `Vis større: ${alt}`,
     by: (artist: string) => `av ${artist}`,
     lightbox: 'Bildevisning',
@@ -195,6 +194,7 @@ export const nb = {
       `Du er ${age} år på timedatoen. For kunder under ${min} år kreves skriftlig samtykke fra foresatte. Bookingen blir derfor registrert som en forespørsel og er ikke bekreftet før studioet har vurdert den og mottatt signert samtykke.`,
     mayDecline: 'Studioet kan avslå timen dersom tatoveringen ikke er egnet, også med samtykke.',
     downloadForm: 'Last ned samtykkeskjema (PDF)',
+    formByEmail: 'Studioet sender deg samtykkeskjemaet på e-post.',
   },
   validation: {
     fullName: 'Skriv inn fullt navn',

@@ -21,10 +21,10 @@ export const demoArtists: Artist[] = [
     id: '6f1c2c1e-0000-4000-8000-000000000002',
     slug: 'aj',
     name: 'AJ',
-    bio: 'Detaljerte fine line-motiver med mye bevegelse.',
-    bioEn: 'Detailed fine-line designs full of movement.',
+    bio: 'Script og lettering – fra fin håndskrift til store, kraftige bokstaver – og motiver i sort og grått.',
+    bioEn: 'Script and lettering – from fine handwriting to big, bold letters – plus black-and-grey pieces.',
     imageUrl: images.aj,
-    specialties: ['Fine line', 'Botanical'],
+    specialties: ['Script', 'Lettering', 'Black & grey'],
     bufferMinutes: 15,
   },
 ]

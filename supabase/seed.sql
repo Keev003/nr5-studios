@@ -1,5 +1,5 @@
 -- =============================================================================
--- Nr5 Studios – seed data (development / demo only)
+-- Nr5 Studios – seed data (LOCAL DEVELOPMENT AND TESTS ONLY – never run on the live database)
 -- No real customer data. Safe to run more than once.
 --
 -- TEST USERS (only for this demo project – change or delete before launch):
@@ -88,10 +88,10 @@ insert into public.artists (id, profile_id, slug, name, bio, bio_en, image_url, 
    '/artists/shmoky.jpg',
    array['Fine line', 'Script', 'Realism'], 30, 1),
   ('6f1c2c1e-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000002', 'aj', 'AJ',
-   'Detaljerte fine line-motiver med mye bevegelse.',
-   'Detailed fine-line designs full of movement.',
+   'AJ er spesialist på script og lettering – fra håndskrift og små sitater langs ryggraden til store, kraftige bokstaver over rygg og underarm. Jobber også med detaljerte motiver i sort og grått, og hjelper deg å finne skrift, størrelse og plassering som passer akkurat deg.',
+   'AJ specialises in script and lettering – from handwriting and small quotes along the spine to big, bold letters across the back and forearm. Also does detailed black-and-grey pieces, and helps you find the font, size and placement that suit you.',
    '/artists/aj.jpg',
-   array['Fine line', 'Botanical'], 15, 2)
+   array['Script', 'Lettering', 'Black & grey'], 15, 2)
 on conflict (id) do nothing;
 
 -- Weekly hours (examples from the brief – editable in the dashboard)

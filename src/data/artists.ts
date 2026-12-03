@@ -32,10 +32,10 @@ export const artists: ArtistProfile[] = [
     name: 'AJ',
     role: { nb: 'Tatovør', en: 'Tattoo artist' },
     bio: {
-      nb: 'AJ har bakgrunn fra illustrasjon og lager detaljerte, finlinjede motiver med mye bevegelse. Perfekt for deg som vil ha noe delikat, personlig og tidløst – stort eller lite.',
-      en: 'AJ comes from an illustration background and creates detailed fine-line designs full of movement. Perfect if you want something delicate, personal and timeless – big or small.',
+      nb: 'AJ er spesialist på script og lettering – fra håndskrift og små sitater langs ryggraden til store, kraftige bokstaver over rygg og underarm. Jobber også med detaljerte motiver i sort og grått, og hjelper deg å finne skrift, størrelse og plassering som passer akkurat deg.',
+      en: 'AJ specialises in script and lettering – from handwriting and small quotes along the spine to big, bold letters across the back and forearm. Also does detailed black-and-grey pieces, and helps you find the font, size and placement that suit you.',
     },
-    specialties: ['Fine line', 'Botanical', 'Lettering'],
+    specialties: ['Script', 'Lettering', 'Black & grey'],
     image: images.aj,
   },
 ]
