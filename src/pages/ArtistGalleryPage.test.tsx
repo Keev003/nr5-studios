@@ -13,11 +13,11 @@ const renderAt = (path: string) =>
   )
 
 describe('ArtistGalleryPage', () => {
-  it('shows every piece in the artist gallery as an enlargeable thumbnail', () => {
-    renderAt('/galleri/shmoky')
-    expect(screen.getByRole('heading', { level: 1, name: 'Shmoky' })).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /^Vis større:/ })).toHaveLength(portfolios.shmoky!.length)
-    expect(screen.getByRole('link', { name: 'Book med Shmoky' })).toHaveAttribute('href', '/booking?artist=shmoky')
+  it.each([['shmoky', 'Shmoky'], ['aj', 'AJ']])('shows every piece in %s’s gallery as an enlargeable thumbnail', (slug, name) => {
+    renderAt(`/galleri/${slug}`)
+    expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Vis større:/ })).toHaveLength(portfolios[slug]!.length)
+    expect(screen.getByRole('link', { name: `Book med ${name}` })).toHaveAttribute('href', `/booking?artist=${slug}`)
   })
 
   it('shows the not-found page for an unknown artist', () => {

@@ -13,6 +13,7 @@ const piece = (slug: string, n: number, alt: Localized): PortfolioImage => {
 }
 
 const shmoky = (n: number, nb: string, en: string) => piece('shmoky', n, { nb, en })
+const aj = (n: number, nb: string, en: string) => piece('aj', n, { nb, en })
 
 /**
  * Gallery per artist slug. An artist without an entry here gets no
@@ -41,6 +42,25 @@ export const portfolios: Record<string, PortfolioImage[]> = {
     shmoky(18, 'Tegneseriefigur med pengesekk, sett fra siden', 'Cartoon character with a money bag, side view'),
     shmoky(19, 'Ornamentale torner og script på armene', 'Ornamental thorns and script on the arms'),
     shmoky(20, 'Script: «Worldwide» på overarmen', 'Script: "Worldwide" on the upper arm'),
+  ],
+  aj: [
+    aj(1, 'Dato i romertall rundt underarmen', 'Date in Roman numerals around the forearm'),
+    aj(2, '«Godspeed» i rød outline med svart script over, på underarmen', '"Godspeed" in red outline with black script on top, on the forearm'),
+    aj(3, 'Ornamentale initialer i lettering på låret, rett etter timen', 'Ornamental lettered initials on the thigh, fresh after the session'),
+    aj(4, 'Familietatovering med tekst, årstall og kirsebærblomster på underarmen', 'Family tattoo with text, years and cherry blossoms on the forearm'),
+    aj(5, 'Liten fine line-rose bak øret', 'Small fine-line rose behind the ear'),
+    aj(6, 'Fallende engel med vinger over skulderbladet', 'Falling angel with wings across the shoulder blade'),
+    aj(7, 'Script: «That’s life» langs underarmen', 'Script: "That’s life" along the forearm'),
+    aj(8, 'Script: «Love Life» over øvre del av ryggen', 'Script: "Love Life" across the upper back'),
+    aj(9, 'Stor blackletter-lettering på underarmen', 'Large blackletter lettering on the forearm'),
+    aj(10, 'Sol med spiral i dotwork mellom skulderbladene', 'Dotwork sun with a spiral between the shoulder blades'),
+    aj(11, 'Delt portrett i sort og grått på armen', 'Split portrait in black and grey on the arm'),
+    aj(12, 'Script: «Resilience» i rødt og svart på underarmen', 'Script: "Resilience" in red and black on the forearm'),
+    aj(13, 'Håndskrevet «Yes you can.» på håndleddet, kopiert fra en lapp', 'Handwritten "Yes you can." on the wrist, copied from a note'),
+    aj(14, 'Script langs ryggraden: «live a life you will remember»', 'Script along the spine: "live a life you will remember"'),
+    aj(15, 'Pengesekk i sort og grått med rød tekst på underarmen', 'Black-and-grey money bag with red lettering on the forearm'),
+    aj(16, 'Fallende engel over skulderbladet, sett fra en annen vinkel', 'Falling angel across the shoulder blade, another angle'),
+    aj(17, 'Script: «Nemini crede» på ankelen', 'Script: "Nemini crede" on the ankle'),
   ],
 }
 
