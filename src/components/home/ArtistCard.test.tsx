@@ -18,19 +18,19 @@ describe('ArtistCard', () => {
 })
 
 describe('ArtistCard gallery link', () => {
-  it('links "Se galleri" to the artist gallery when the artist has photos', () => {
+  it.each(artists)('links "Se galleri" to the gallery for $name', (artist) => {
     render(
       <MemoryRouter>
-        <ArtistCard artist={artists.find((a) => a.slug === 'shmoky')!} />
+        <ArtistCard artist={artist} />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('link', { name: 'Se galleri' })).toHaveAttribute('href', '/galleri/shmoky')
+    expect(screen.getByRole('link', { name: 'Se galleri' })).toHaveAttribute('href', `/galleri/${artist.slug}`)
   })
 
   it('hides the link for an artist without a gallery yet', () => {
     render(
       <MemoryRouter>
-        <ArtistCard artist={artists.find((a) => a.slug === 'aj')!} />
+        <ArtistCard artist={{ ...artists[0]!, slug: 'ny-artist', name: 'Ny artist' }} />
       </MemoryRouter>,
     )
     expect(screen.queryByRole('link', { name: 'Se galleri' })).not.toBeInTheDocument()
