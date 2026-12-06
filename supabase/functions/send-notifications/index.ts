@@ -328,10 +328,10 @@ export function renderEmail(c: Content, lang: Lang): { html: string; text: strin
     ? `<h2 style="margin:28px 0 0;font-family:Georgia,serif;font-weight:400;font-size:19px;color:#171717">${esc(c.details.heading)}</h2>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:12px 0 20px;font-size:14px;line-height:1.5;border-top:1px solid #e3e3dc;padding-top:12px;width:100%">${tableRows(c.details.rows)}</table>`
     : ''
-  // No card or coloured frame: one white page with the text straight on it, like a normal letter.
+  // No card or coloured frame: a centred column of text on white, with room on both sides.
   const html = `<!doctype html><html lang="${lang}"><body style="margin:0;padding:0;background:#ffffff;font-family:Helvetica,Arial,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td style="padding:24px 0">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:32px 24px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;text-align:left">
 <tr><td style="padding:0 0 16px;border-bottom:1px solid #e3e3dc;color:#171717;font-family:Georgia,serif;font-size:16px;letter-spacing:2px">NR5 STUDIOS</td></tr>
 <tr><td style="padding:24px 0 0">
 <h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:400;font-size:26px;color:#171717">${esc(c.heading)}</h1>
