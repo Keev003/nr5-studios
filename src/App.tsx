@@ -23,6 +23,7 @@ const AppointmentsPage = lazy(() => import('@/pages/dashboard/AppointmentsPage')
 const AvailabilityPage = lazy(() => import('@/pages/dashboard/AvailabilityPage'))
 const ServicesPage = lazy(() => import('@/pages/dashboard/ServicesPage'))
 const ProfilePage = lazy(() => import('@/pages/dashboard/ProfilePage'))
+const GalleryPage = lazy(() => import('@/pages/dashboard/GalleryPage'))
 const StudioPage = lazy(() => import('@/pages/dashboard/StudioPage'))
 
 const withSuspense = (node: ReactNode) => <Suspense fallback={<Spinner />}>{node}</Suspense>
@@ -58,6 +59,7 @@ const router = createBrowserRouter([
           { path: 'avtaler', element: withSuspense(<AppointmentsPage />) },
           { path: 'tilgjengelighet', element: withSuspense(<AvailabilityPage />) },
           { path: 'tjenester', element: withSuspense(<ServicesPage />) },
+          { path: 'galleri', element: withSuspense(<GalleryPage />) },
           { path: 'profil', element: withSuspense(<ProfilePage />) },
           { path: 'studio', element: withSuspense(<StudioPage />) },
         ],

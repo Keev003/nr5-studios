@@ -1,28 +1,40 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { ButtonLink, Container, Lightbox } from '@/components/ui'
-import { artists, bookingLinkFor } from '@/data/artists'
-import { portfolios } from '@/data/portfolio'
+import { ButtonLink, Container, Lightbox, Spinner } from '@/components/ui'
+import { bookingLinkFor, type ArtistProfile } from '@/data/artists'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { usePublicArtists, usePublicGalleries } from '@/hooks/usePublicCatalog'
 import { useI18n } from '@/i18n/useI18n'
+import { toArtistProfiles } from '@/lib/artistProfiles'
 import NotFoundPage from './NotFoundPage'
 
 export default function ArtistGalleryPage() {
   const { slug = '' } = useParams()
-  const artist = artists.find((a) => a.slug === slug)
-  if (!artist) return <NotFoundPage />
-  return <ArtistGallery key={artist.slug} slug={artist.slug} />
+  const live = usePublicArtists()
+  const artist = toArtistProfiles(live).find((a) => a.slug === slug)
+  if (!artist) {
+    // A new artist only exists in the live data: wait for it before saying «not found».
+    if (!live && import.meta.env.MODE !== 'test') {
+      return (
+        <Container className="flex justify-center py-24">
+          <Spinner />
+        </Container>
+      )
+    }
+    return <NotFoundPage />
+  }
+  return <ArtistGallery key={artist.slug} artist={artist} />
 }
 
-function ArtistGallery({ slug }: { slug: string }) {
+function ArtistGallery({ artist }: { artist: ArtistProfile }) {
   const { t, lang } = useI18n()
-  const artist = artists.find((a) => a.slug === slug)!
-  const pieces = portfolios[slug] ?? []
+  const pieces = usePublicGalleries()[artist.slug] ?? []
   const [active, setActive] = useState<number | null>(null)
   usePageTitle(t.home.galleryOf(artist.name))
 
-  const slides = pieces.map((p) => ({ src: p.src, alt: p.alt[lang], caption: `${p.alt[lang]} · ${t.home.by(artist.name)}` }))
+  const altOf = (p: (typeof pieces)[number]) => p.alt[lang] || t.home.pieceBy(artist.name)
+  const slides = pieces.map((p) => ({ src: p.src, alt: altOf(p), caption: `${altOf(p)} · ${t.home.by(artist.name)}` }))
 
   return (
     <Container className="py-12 sm:py-16">
@@ -56,7 +68,7 @@ function ArtistGallery({ slug }: { slug: string }) {
                 type="button"
                 onClick={() => setActive(i)}
                 className="group block w-full overflow-hidden rounded-xl bg-ink/5"
-                aria-label={t.home.viewLarger(p.alt[lang])}
+                aria-label={t.home.viewLarger(altOf(p))}
               >
                 <img
                   src={p.thumb}

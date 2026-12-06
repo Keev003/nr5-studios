@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { portfolios as staticPortfolios, type PortfolioImage } from '@/data/portfolio'
 import type { Artist, StudioSettings } from '@/types/booking'
 
 /**
@@ -34,4 +35,24 @@ export function usePublicSettings(): StudioSettings | null {
     }
   }, [])
   return settings
+}
+
+/**
+ * Artists' galleries (edited in the dashboard), keyed by slug. Falls back to the
+ * photos that ship with the site while loading, if the request fails, and in tests.
+ */
+export function usePublicGalleries(): Record<string, PortfolioImage[]> {
+  const [galleries, setGalleries] = useState<Record<string, PortfolioImage[]>>(staticPortfolios)
+  useEffect(() => {
+    if (import.meta.env.MODE === 'test') return
+    let active = true
+    import('@/services/portfolioApi')
+      .then(({ listPublicGalleries }) => listPublicGalleries())
+      .then((rows) => active && setGalleries(rows))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+  return galleries
 }
