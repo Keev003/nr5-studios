@@ -12,6 +12,8 @@ import { BookingStatusBadge } from './BookingStatusBadge'
 import { NotificationStatus } from './NotificationStatus'
 import { STATUS_LABEL } from './bookingStatus'
 
+const MIN_DECLINE_REASON = 5
+
 interface Props {
   booking: StaffBooking | null
   onClose: () => void
@@ -59,17 +61,33 @@ export function BookingDetailModal({ booking, onClose, onChanged }: Props) {
   const age = ageOn(b.customerDateOfBirth, toStudioDate(b.startsAt))
   const consentMissing = b.requiresGuardianConsent && !b.guardianConsentVerifiedAt
   const past = new Date(b.startsAt).getTime() < now
+  // Declining a request needs a reason the customer can read; cancelling an accepted booking does not.
+  const declining = b.status === 'pending'
+  const reasonTooShort = declining && reason.trim().length < MIN_DECLINE_REASON
 
   const change = async (status: BookingStatus, extra: Partial<StaffBooking> = {}) => {
     setBusy(true)
     try {
       await setBookingStatus(b.id, status, status === 'cancelled' ? reason : undefined)
       onChanged(b.id, { status, ...extra })
-      toast.success(`Avtalen er markert som «${STATUS_LABEL[status].toLowerCase()}».`)
+      toast.success(
+        declining && status === 'cancelled'
+          ? 'Forespørselen er avslått. Kunden får begrunnelsen på e-post.'
+          : declining && status === 'confirmed'
+            ? 'Forespørselen er godtatt. Kunden får bekreftelse på e-post.'
+            : `Avtalen er markert som «${STATUS_LABEL[status].toLowerCase()}».`,
+      )
       setCancelling(false)
       setReason('')
     } catch (e) {
-      toast.error(e instanceof Error && e.message === 'guardian_consent_not_verified' ? 'Registrer samtykke før du bekrefter.' : 'Kunne ikke oppdatere avtalen.')
+      const msg = e instanceof Error ? e.message : ''
+      toast.error(
+        msg.includes('guardian_consent_not_verified')
+          ? 'Registrer samtykke før du bekrefter.'
+          : msg.includes('decline_reason_required')
+            ? `Skriv en begrunnelse til kunden (minst ${MIN_DECLINE_REASON} tegn).`
+            : 'Kunne ikke oppdatere avtalen.',
+      )
     } finally {
       setBusy(false)
     }
@@ -91,15 +109,15 @@ export function BookingDetailModal({ booking, onClose, onChanged }: Props) {
   const footer = cancelling ? (
     <>
       <Button variant="ghost" onClick={() => setCancelling(false)} disabled={busy}>Tilbake</Button>
-      <Button variant="danger" loading={busy} onClick={() => change('cancelled', { cancellationReason: reason || null })}>
-        <Ban className="size-4" aria-hidden /> Avlys avtalen
+      <Button variant="danger" loading={busy} disabled={reasonTooShort} onClick={() => change('cancelled', { cancellationReason: reason.trim() || null })}>
+        <Ban className="size-4" aria-hidden /> {declining ? 'Avslå forespørselen' : 'Avlys avtalen'}
       </Button>
     </>
   ) : (
     <>
       {(b.status === 'pending' || b.status === 'confirmed') && (
         <Button variant="ghost" className="text-danger hover:bg-danger-light" onClick={() => setCancelling(true)} disabled={busy}>
-          <Ban className="size-4" aria-hidden /> Avlys
+          <Ban className="size-4" aria-hidden /> {b.status === 'pending' ? 'Avslå' : 'Avlys'}
         </Button>
       )}
       {b.status === 'confirmed' && (
@@ -114,7 +132,7 @@ export function BookingDetailModal({ booking, onClose, onChanged }: Props) {
       )}
       {b.status === 'pending' && (
         <Button onClick={() => change('confirmed')} loading={busy} disabled={consentMissing}>
-          <CheckCircle2 className="size-4" aria-hidden /> Bekreft avtalen
+          <CheckCircle2 className="size-4" aria-hidden /> Godta forespørselen
         </Button>
       )}
     </>
@@ -129,10 +147,22 @@ export function BookingDetailModal({ booking, onClose, onChanged }: Props) {
 
       {cancelling ? (
         <div className="space-y-4">
-          <Alert tone="warning" title="Avlyse avtalen?">
+          <Alert tone="warning" title={declining ? 'Avslå forespørselen?' : 'Avlyse avtalen?'}>
             Tidspunktet blir ledig for nye bookinger. Dette kan ikke angres.
           </Alert>
-          <TextareaField label="Begrunnelse (valgfritt)" hint="Kan vises til kunden" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
+          {declining ? (
+            <TextareaField
+              label="Begrunnelse til kunden (påkrevd)"
+              hint="Sendes til kunden på e-post, f.eks. «Jeg tar ikke på meg portretter i farger. Prøv gjerne en av de andre artistene.»"
+              rows={4}
+              required
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              maxLength={500}
+            />
+          ) : (
+            <TextareaField label="Begrunnelse (valgfritt)" hint="Sendes til kunden på e-post" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
+          )}
         </div>
       ) : (
         <>

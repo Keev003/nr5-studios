@@ -126,7 +126,31 @@ Deno.test('under-age request: no calendar invite, consent form link, artist told
   assertStringIncludes(customer.text, 'https://nr5.example/samtykke.pdf')
   const artist = m.buildEmail(note('booking_received', 'artist'), pending, settings, opts)!
   assertEquals(artist.ics, null)
-  assertMatch(artist.subject, /venter på godkjenning/)
+  assertMatch(artist.subject, /^Ny forespørsel/)
+  assertStringIncludes(customer.text, 'under aldersgrensen')
+})
+
+Deno.test('every new booking is a request: held, not confirmed, artist asked to accept or decline', () => {
+  const pending = { ...booking, status: 'pending' as const }
+  const customer = m.buildEmail(note('booking_received', 'customer'), pending, settings, opts)!
+  assertEquals(customer.ics, null)
+  assertStringIncludes(customer.text, 'Tiden er holdt av til deg, men ikke bekreftet ennå')
+  assert(!customer.text.includes('aldersgrensen'), 'adult got the under-age text')
+  assert(!customer.text.includes('samtykke.pdf'), 'adult got the consent form')
+  const artist = m.buildEmail(note('booking_received', 'artist'), pending, settings, opts)!
+  assertStringIncludes(artist.text, 'Godta eller avslå i dashbordet')
+})
+
+Deno.test('a declined request tells the customer the artist’s reason', () => {
+  const declined = { ...booking, status: 'cancelled' as const, cancellationReason: 'Jeg tar ikke portretter i farger.' }
+  const customer = m.buildEmail(note('booking_cancelled', 'customer', { previous_status: 'pending' }), declined, settings, opts)!
+  assertMatch(customer.subject, /^Forespørselen din ble avslått/)
+  assertStringIncludes(customer.text, 'Begrunnelse fra Shmoky: Jeg tar ikke portretter i farger.')
+  assertEquals(customer.ics, null)
+  const en = m.buildEmail(note('booking_cancelled', 'customer', { previous_status: 'pending' }), { ...declined, language: 'en' as const }, settings, opts)!
+  assertStringIncludes(en.text, 'Reason from Shmoky:')
+  const artist = m.buildEmail(note('booking_cancelled', 'artist', { previous_status: 'pending' }), declined, settings, opts)!
+  assertMatch(artist.subject, /^Avslått:/)
 })
 
 Deno.test('cancellation of a confirmed booking sends a calendar CANCEL with a higher sequence', () => {

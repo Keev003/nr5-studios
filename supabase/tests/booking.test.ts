@@ -111,10 +111,10 @@ describe('public access (anonymous visitor)', () => {
 })
 
 describe('create_booking', () => {
-  it('confirms a valid adult booking and prices it server-side', async () => {
+  it('stores a valid adult booking as a request for the artist, priced server-side', async () => {
     const r = await asAnon(db, () => book(db))
     expect(r.reference).toMatch(/^NR5-[A-Z2-9]{6}$/)
-    expect(r).toMatchObject({ status: 'confirmed', requiresGuardianConsent: false, priceNok: 1500, serviceName: 'Small Piece' })
+    expect(r).toMatchObject({ status: 'pending', requiresGuardianConsent: false, priceNok: 1500, serviceName: 'Small Piece' })
     expect(new Date(r.endsAt as string).getTime() - new Date(r.startsAt as string).getTime()).toBe(120 * 60_000)
   })
 
@@ -136,7 +136,7 @@ describe('create_booking', () => {
   it('keeps the artist buffer free (Shmoky: 30 min)', async () => {
     await asAnon(db, () => book(db, { startsAt: at('10:00') })) // 10:00–12:00
     await expect(asAnon(db, () => book(db, { startsAt: at('12:00') }))).rejects.toThrow('slot_unavailable')
-    await expect(asAnon(db, () => book(db, { startsAt: at('12:30') }))).resolves.toMatchObject({ status: 'confirmed' })
+    await expect(asAnon(db, () => book(db, { startsAt: at('12:30') }))).resolves.toMatchObject({ status: 'pending' })
   })
 
   it.each([
@@ -209,8 +209,8 @@ describe('database-level overlap guarantee', () => {
 
   it('frees the slot once a booking is cancelled', async () => {
     const r = await book(db, { startsAt: at('10:00') })
-    await db.query(`update bookings set status = 'cancelled' where booking_reference = $1`, [r.reference])
-    await expect(book(db, { startsAt: at('10:00') })).resolves.toMatchObject({ status: 'confirmed' })
+    await db.query(`update bookings set status = 'cancelled', cancellation_reason = 'Artisten er syk' where booking_reference = $1`, [r.reference])
+    await expect(book(db, { startsAt: at('10:00') })).resolves.toMatchObject({ status: 'pending' })
   })
 })
 
@@ -236,7 +236,7 @@ describe('staff access (row level security)', () => {
 
   it('artists can update status but not prices or customer data', async () => {
     await as(db, USERS.shmoky, async () => {
-      const res = await db.query(`update bookings set status = 'completed' where artist_id = '${ARTISTS.shmoky}'`)
+      const res = await db.query(`update bookings set status = 'confirmed' where artist_id = '${ARTISTS.shmoky}'`)
       expect(res.affectedRows).toBe(1)
       await expect(db.query(`update bookings set price_nok = 0`)).rejects.toThrow(/permission denied/)
       await expect(db.query(`update bookings set customer_email = 'x@y.no'`)).rejects.toThrow(/permission denied/)
@@ -245,8 +245,24 @@ describe('staff access (row level security)', () => {
 
   it('enforces valid status transitions', async () => {
     await as(db, USERS.shmoky, async () => {
-      await db.query(`update bookings set status = 'completed'`)
+      await db.query(`update bookings set status = 'confirmed'`)
       await expect(db.query(`update bookings set status = 'pending'`)).rejects.toThrow(/Ugyldig statusendring/)
+      await db.query(`update bookings set status = 'completed'`)
+      await expect(db.query(`update bookings set status = 'confirmed'`)).rejects.toThrow(/Ugyldig statusendring/)
+    })
+  })
+
+  it('declining a request needs a reason; cancelling an accepted booking does not', async () => {
+    await as(db, USERS.shmoky, async () => {
+      const decline = (reason: string | null) =>
+        db.query(`update bookings set status = 'cancelled', cancellation_reason = $1 where artist_id = $2`, [reason, ARTISTS.shmoky])
+      await expect(decline(null)).rejects.toThrow('decline_reason_required')
+      await expect(decline('  ok ')).rejects.toThrow('decline_reason_required')
+      await expect(decline('Jeg har dessverre ikke kapasitet til dette motivet.')).resolves.toMatchObject({ affectedRows: 1 })
+    })
+    await as(db, USERS.aj, async () => {
+      await db.query(`update bookings set status = 'confirmed'`)
+      await expect(db.query(`update bookings set status = 'cancelled'`)).resolves.toMatchObject({ affectedRows: 1 })
     })
   })
 

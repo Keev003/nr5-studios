@@ -14,7 +14,7 @@ import { useBookingCatalog } from '@/hooks/useBookingCatalog'
 import { useI18n } from '@/i18n/useI18n'
 import { isDemoData } from '@/services/bookingRepository'
 import { saveConfirmation } from '@/services/confirmationStore'
-import type { BookingConfirmation } from '@/types/booking'
+import { withArtistPrices, type BookingConfirmation } from '@/types/booking'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 // The provider lives here (not in App) so the booking code and its validation stay in the lazy-loaded chunk.
@@ -66,8 +66,10 @@ function BookingWizard() {
     )
   }
 
-  const { artists, services, settings } = catalog.data
+  const { artists, settings } = catalog.data
   const artist = artists.find((a) => a.id === draft.artistId) ?? null
+  // Prices shown are the chosen artist's own; the database charges the same.
+  const services = withArtistPrices(catalog.data.services, artist?.prices)
   const service = services.find((s) => s.id === draft.serviceId) ?? null
 
   const onBooked = (confirmation: BookingConfirmation) => {

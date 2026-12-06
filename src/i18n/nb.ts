@@ -224,14 +224,15 @@ export const nb = {
     titlePending: 'Forespørselen din er registrert!',
     reference: 'Bookingreferanse:',
     pendingTitle: 'Timen er ikke bekreftet ennå',
-    pendingText: (min: number) =>
-      `Fordi du er under ${min} år må studioet motta signert samtykke fra foresatte og godkjenne timen før den er bekreftet. Du får en e-post med kalenderinvitasjon når timen er godkjent.`,
+    pendingText: (artist: string) =>
+      `Tiden er holdt av til deg mens ${artist} ser på forespørselen. Du får en e-post med kalenderinvitasjon når den er godtatt, eller en begrunnelse hvis den blir avslått.`,
+    pendingMinorText: (min: number) => `Fordi du er under ${min} år, må studioet også motta signert samtykke fra foresatte.`,
     artist: 'Artist',
     service: 'Tjeneste',
     dateTime: 'Dato og tid',
     notFound: 'Vi fant ikke detaljene for denne bookingen i nettleseren. Du finner alt i bekreftelses-e-posten.',
     addToCalendar: 'Legg til i kalender',
-    inviteAfterApproval: 'Kalenderinvitasjon kommer etter godkjenning',
+    inviteAfterApproval: 'Kalenderinvitasjon kommer når artisten har godtatt',
     icsTitle: (service: string, artist: string, studio: string) => `${service} hos ${artist} – ${studio}`,
     icsDescription: (ref: string, artist: string, contact: string) => `Bookingreferanse: ${ref}\nArtist: ${artist}\nSpørsmål? ${contact}`,
   },

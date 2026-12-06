@@ -183,6 +183,8 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
   const shortWhen = `${fmtDate(b.startsAt, lang)} ${fmtTime(b.startsAt)}`
   const pending = b.status === 'pending'
   const wasConfirmed = n.previous_status === 'confirmed'
+  // Every booking starts as a request; turning one down before it was accepted is a decline.
+  const declined = n.kind === 'booking_cancelled' && n.previous_status === 'pending' && !b.cancelledByCustomer
 
   if (n.recipient === 'customer') {
     const rows: [string, string][] = [
@@ -226,16 +228,21 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
             intro: [
               en ? `Hi ${firstName}, thank you for your request.` : `Hei ${firstName}, takk for forespørselen.`,
               en
-                ? 'Your appointment is not confirmed yet. Because you are under the age limit, the studio needs signed consent from a parent or guardian and will review your request. You will receive a new email with a calendar invitation once it is approved.'
-                : 'Timen er ikke bekreftet ennå. Fordi du er under aldersgrensen, trenger studioet signert samtykke fra foresatte og vil vurdere forespørselen. Du får en ny e-post med kalenderinvitasjon når timen er godkjent.',
+                ? `The time is reserved for you, but not confirmed yet: ${b.artistName} looks at every request first. You will receive a new email with a calendar invitation once it is accepted.`
+                : `Tiden er holdt av til deg, men ikke bekreftet ennå: ${b.artistName} ser på alle forespørsler først. Du får en ny e-post med kalenderinvitasjon når den er godtatt.`,
+              ...(b.requiresGuardianConsent
+                ? [en
+                    ? 'Because you are under the age limit, the studio also needs signed consent from a parent or guardian.'
+                    : 'Fordi du er under aldersgrensen, trenger studioet også signert samtykke fra foresatte.']
+                : []),
             ],
             rows,
             details: yourDetails,
             cancelLink,
-            notes: s.guardianConsentFormUrl
+            notes: !b.requiresGuardianConsent || s.guardianConsentFormUrl
               ? [contact]
               : [en ? 'The studio will email you the consent form.' : 'Studioet sender deg samtykkeskjemaet på e-post.', contact],
-            link: s.guardianConsentFormUrl
+            link: b.requiresGuardianConsent && s.guardianConsentFormUrl
               ? { label: en ? 'Download consent form' : 'Last ned samtykkeskjema', href: absolute(s.guardianConsentFormUrl, siteUrl) }
               : null,
             ics: null,
@@ -257,7 +264,7 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
         return {
           subject: en ? `Your appointment is confirmed – ${shortWhen}` : `Timen din er bekreftet – ${shortWhen}`,
           heading: en ? 'Your appointment is confirmed' : 'Timen din er bekreftet',
-          intro: [en ? `Hi ${firstName}, the studio has approved your appointment.` : `Hei ${firstName}, studioet har godkjent timen din.`,
+          intro: [en ? `Hi ${firstName}, ${b.artistName} has accepted your request – your appointment is booked.` : `Hei ${firstName}, ${b.artistName} har godtatt forespørselen din – timen er booket.`,
             en ? 'The calendar invitation is attached.' : 'Kalenderinvitasjonen ligger vedlagt.'],
           rows,
           notes: [terms, contact],
@@ -283,6 +290,23 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
             notes: [contact],
             link: { label: en ? 'Book a new time' : 'Book ny time', href: `${siteUrl}/booking` },
             ics: wasConfirmed ? 'CANCEL' : null,
+          }
+        }
+        if (declined) {
+          return {
+            subject: en ? `Your request was declined – ${b.reference}` : `Forespørselen din ble avslått – ${b.reference}`,
+            heading: en ? 'Request declined' : 'Forespørselen ble avslått',
+            intro: [
+              en
+                ? `Hi ${firstName}, unfortunately ${b.artistName} cannot take your request for ${shortWhen}.`
+                : `Hei ${firstName}, dessverre kan ikke ${b.artistName} ta forespørselen din ${shortWhen}.`,
+              ...(b.cancellationReason ? [(en ? `Reason from ${b.artistName}: ` : `Begrunnelse fra ${b.artistName}: `) + b.cancellationReason] : []),
+              en ? 'You have not been charged. You are welcome to send a new request.' : 'Du blir ikke belastet noe. Du er velkommen til å sende en ny forespørsel.',
+            ],
+            rows: rows.slice(0, 4),
+            notes: [contact],
+            link: { label: en ? 'Book again' : 'Book på nytt', href: `${siteUrl}/booking` },
+            ics: null,
           }
         }
         return {
@@ -327,9 +351,13 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
     case 'booking_received':
       return pending
         ? {
-            subject: `Ny forespørsel venter på godkjenning – ${shortWhen}`,
+            subject: `Ny forespørsel: ${b.serviceName} ${shortWhen}`,
             heading: 'Ny forespørsel',
-            intro: ['En kunde under aldersgrensen har sendt en forespørsel. Den må godkjennes i dashbordet etter at samtykke fra foresatte er kontrollert.'],
+            intro: [
+              'Du har fått en ny forespørsel. Tiden er holdt av, men kunden får ikke bekreftelse før du godtar den.',
+              'Godta eller avslå i dashbordet. Avslår du, må du skrive en begrunnelse – den sendes til kunden.',
+              ...(b.requiresGuardianConsent ? ['Kunden er under aldersgrensen: kontroller samtykke fra foresatte før du godtar.'] : []),
+            ],
             rows, notes: [], link: dashboard, ics: null,
           }
         : {
@@ -339,11 +367,13 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
             rows, notes: [], link: dashboard, ics: 'REQUEST',
           }
     case 'booking_confirmed':
-      return { subject: `Bekreftet: ${b.serviceName} ${shortWhen}`, heading: 'Avtale bekreftet', intro: ['Avtalen er bekreftet. Kalenderinvitasjonen ligger vedlagt.'], rows, notes: [], link: dashboard, ics: 'REQUEST' }
+      return { subject: `Bekreftet: ${b.serviceName} ${shortWhen}`, heading: 'Avtale bekreftet', intro: ['Du har godtatt forespørselen, og kunden har fått bekreftelse. Kalenderinvitasjonen ligger vedlagt.'], rows, notes: [], link: dashboard, ics: 'REQUEST' }
     case 'booking_cancelled':
       return {
-        subject: b.cancelledByCustomer ? `Kunden har avbestilt: ${b.serviceName} ${shortWhen}` : `Avlyst: ${b.serviceName} ${shortWhen}`,
-        heading: 'Avtale avlyst',
+        subject: b.cancelledByCustomer
+          ? `Kunden har avbestilt: ${b.serviceName} ${shortWhen}`
+          : declined ? `Avslått: ${b.serviceName} ${shortWhen}` : `Avlyst: ${b.serviceName} ${shortWhen}`,
+        heading: declined ? 'Forespørsel avslått' : 'Avtale avlyst',
         intro: b.cancelledByCustomer
           ? [
               'Kunden har avbestilt timen selv, og tiden er ledig igjen.',
@@ -351,7 +381,7 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
                 ? `Avbestillingen kom sent: ${b.cancellationFeePercent} % av avtalt beløp (ca. ${fmtPrice(Math.round((b.priceNok * (b.cancellationFeePercent ?? 0)) / 100), 'nb')}) skal faktureres kunden.`
                 : 'Avbestillingen kom i god tid, så det er ikke noe gebyr.',
             ]
-          : ['Avtalen er avlyst og tiden er ledig igjen.', ...(b.cancellationReason ? [`Begrunnelse: ${b.cancellationReason}`] : [])],
+          : [declined ? 'Forespørselen er avslått, og kunden har fått begrunnelsen på e-post. Tiden er ledig igjen.' : 'Avtalen er avlyst og tiden er ledig igjen.', ...(b.cancellationReason ? [`Begrunnelse: ${b.cancellationReason}`] : [])],
         rows: rows.slice(0, 3), notes: [], link: dashboard, ics: wasConfirmed ? 'CANCEL' : null,
       }
     case 'booking_changed':
