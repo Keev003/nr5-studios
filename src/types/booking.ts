@@ -11,7 +11,16 @@ export interface Artist {
   specialties: string[]
   /** Minimum gap kept free before and after each appointment. */
   bufferMinutes: number
+  /** The artist's own prices (service id → NOK). */
+  prices?: ArtistPrices
 }
+
+/** Artist-specific prices keyed by service id; a missing service uses its standard price. */
+export type ArtistPrices = Record<string, number>
+
+/** Services as the chosen artist offers them: with that artist's own prices. */
+export const withArtistPrices = <S extends { id: string; priceNok: number }>(services: S[], prices: ArtistPrices | undefined): S[] =>
+  prices ? services.map((s) => (s.id in prices ? { ...s, priceNok: prices[s.id]! } : s)) : services
 
 export interface Service {
   id: string

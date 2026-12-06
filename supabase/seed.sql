@@ -158,3 +158,8 @@ from (values
 ) as v(slug, image_path, thumb_path, alt_nb, alt_en, sort_order)
 join public.artists a on a.slug = v.slug
 where not exists (select 1 from public.portfolio_items p where p.artist_id = a.id);
+
+-- Every artist starts with the studio's prices as their own (same as migration 013, which ran before the artists existed here).
+insert into public.artist_service_prices (artist_id, service_id, price_nok)
+select a.id, s.id, s.price_nok from public.artists a cross join public.services s
+on conflict do nothing;

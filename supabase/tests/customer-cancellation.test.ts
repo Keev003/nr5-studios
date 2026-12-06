@@ -56,6 +56,7 @@ describe('customer cancellation link', () => {
     [10, 100, 4000],
   ])('%i h before: %i %% fee must be accepted first', async (hours, pct, nok) => {
     const b = await bookOne()
+    await db.query(`update bookings set status = 'confirmed' where id = $1`, [b.id])
     await startsIn(b.id, hours)
     expect(await info(b.cancel_token)).toMatchObject({ cancellable: true, feePercent: pct, feeNok: nok })
     await expect(cancel(b.cancel_token, false)).rejects.toThrow('fee_not_accepted')
@@ -63,6 +64,13 @@ describe('customer cancellation link', () => {
 
     expect(await cancel(b.cancel_token, true)).toEqual({ feePercent: pct, feeNok: nok })
     expect((await db.query(`select cancellation_fee_percent from bookings where id = $1`, [b.id])).rows[0]).toEqual({ cancellation_fee_percent: pct })
+  })
+
+  it('a request the artist has not accepted yet is always free to withdraw', async () => {
+    const b = await bookOne()
+    await startsIn(b.id, 5)
+    expect(await info(b.cancel_token)).toMatchObject({ status: 'pending', feePercent: 0, feeNok: 0 })
+    expect(await cancel(b.cancel_token)).toEqual({ feePercent: 0, feeNok: 0 })
   })
 
   it('a free consultation never has a fee', async () => {

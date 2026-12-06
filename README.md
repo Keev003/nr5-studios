@@ -126,6 +126,7 @@ transaction: everything or nothing). Existing project: run only the migrations n
 | `…10_customer_address.sql` | Customers must give street address, postal code and city when booking |
 | `…11_customer_cancellation.sql` | Secret per-booking cancel link; customers cancel themselves and must accept any late fee |
 | `…12_artist_galleries.sql` | Galleries in the database (Dashbord → Galleri): public `portfolio` bucket, own-folder uploads, the 37 existing photos |
+| `…13_artist_prices_and_approval.sql` | Each artist sets their own prices (starting from the standard price); only admins edit services; every booking starts as a request the artist accepts or declines (declining needs a reason, emailed to the customer) |
 
 **Launch cleanup (live database, once):** [`supabase/launch-cleanup.sql`](supabase/launch-cleanup.sql) deletes the
 test bookings, the example working hours/vacation and the three `@nr5studios.test` logins, and keeps the services,

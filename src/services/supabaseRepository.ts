@@ -16,6 +16,7 @@ interface ArtistRow {
   image_url: string | null
   specialties: string[]
   buffer_minutes: number
+  artist_service_prices: { service_id: string; price_nok: number }[] | null
 }
 
 interface ServiceRow {
@@ -67,7 +68,7 @@ export const supabaseRepository: BookingRepository = {
   async listArtists() {
     const { data, error } = await getSupabase()
       .from('artists')
-      .select('id, slug, name, bio, bio_en, image_url, specialties, buffer_minutes')
+      .select('id, slug, name, bio, bio_en, image_url, specialties, buffer_minutes, artist_service_prices(service_id, price_nok)')
       .eq('active', true)
       .order('sort_order')
       .returns<ArtistRow[]>()
@@ -82,6 +83,7 @@ export const supabaseRepository: BookingRepository = {
         imageUrl: a.image_url ?? '',
         specialties: a.specialties,
         bufferMinutes: a.buffer_minutes,
+        prices: Object.fromEntries((a.artist_service_prices ?? []).map((p) => [p.service_id, p.price_nok])),
       }),
     )
   },

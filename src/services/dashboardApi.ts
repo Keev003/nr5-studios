@@ -221,6 +221,17 @@ export async function saveService(service: Omit<ServiceRow, 'id'> & { id?: strin
   check(await q.select('id').single())
 }
 
+/** The artist's own price per service id (services without one use the standard price). */
+export async function getArtistPrices(artistId: string): Promise<Record<string, number>> {
+  const rows = check(await sb().from('artist_service_prices').select('service_id, price_nok').eq('artist_id', artistId))
+  return Object.fromEntries((rows as { service_id: string; price_nok: number }[]).map((r) => [r.service_id, r.price_nok]))
+}
+
+export async function saveArtistPrices(artistId: string, prices: Record<string, number>) {
+  const rows = Object.entries(prices).map(([serviceId, price]) => ({ artist_id: artistId, service_id: serviceId, price_nok: price }))
+  if (rows.length) check(await sb().from('artist_service_prices').upsert(rows, { onConflict: 'artist_id,service_id' }).select('service_id'))
+}
+
 // ---------------------------------------------------------------- studio
 
 export async function getStudioSettings(): Promise<StudioSettings> {

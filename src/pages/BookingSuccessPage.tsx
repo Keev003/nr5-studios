@@ -47,7 +47,8 @@ export default function BookingSuccessPage() {
 
       {pending && (
         <Alert tone="warning" title={t.success.pendingTitle} className="mt-8">
-          {t.success.pendingText(bookingDefaults.minimumAge)}
+          {t.success.pendingText(confirmation.artistName)}
+          {confirmation.requiresGuardianConsent && <> {t.success.pendingMinorText(bookingDefaults.minimumAge)}</>}
         </Alert>
       )}
 

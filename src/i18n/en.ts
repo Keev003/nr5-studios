@@ -225,14 +225,15 @@ export const en: Dictionary = {
     titlePending: 'Your request is registered!',
     reference: 'Booking reference:',
     pendingTitle: 'The appointment is not confirmed yet',
-    pendingText: (min) =>
-      `Because you are under ${min}, the studio must receive signed consent from a parent or guardian and approve the appointment before it is confirmed. You will receive an email with a calendar invitation once it is approved.`,
+    pendingText: (artist) =>
+      `The time is held for you while ${artist} looks at your request. You will receive an email with a calendar invitation once it is accepted, or a reason if it is declined.`,
+    pendingMinorText: (min) => `Because you are under ${min}, the studio also needs signed consent from a parent or guardian.`,
     artist: 'Artist',
     service: 'Service',
     dateTime: 'Date and time',
     notFound: 'We could not find the details for this booking in your browser. Everything is in the confirmation email.',
     addToCalendar: 'Add to calendar',
-    inviteAfterApproval: 'Calendar invitation will follow after approval',
+    inviteAfterApproval: 'Calendar invitation follows once the artist accepts',
     icsTitle: (service, artist, studio) => `${service} with ${artist} – ${studio}`,
     icsDescription: (ref, artist, contact) => `Booking reference: ${ref}\nArtist: ${artist}\nQuestions? ${contact}`,
   },
