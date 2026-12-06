@@ -73,6 +73,7 @@ export const en: Dictionary = {
     galleryIntro: 'A small selection from the studio. See each artist’s full gallery under Artists.',
     viewLarger: (alt) => `View larger: ${alt}`,
     by: (artist) => `by ${artist}`,
+    pieceBy: (artist) => `Tattoo by ${artist}`,
     lightbox: 'Image viewer',
     previousImage: 'Previous image',
     nextImage: 'Next image',

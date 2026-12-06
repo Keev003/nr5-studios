@@ -4,7 +4,8 @@ import { bookingLinkFor, type ArtistProfile } from '@/data/artists'
 import { galleryLinkFor, portfolios } from '@/data/portfolio'
 import { useI18n } from '@/i18n/useI18n'
 
-export function ArtistCard({ artist }: { artist: ArtistProfile }) {
+/** `hasGallery` comes from the live galleries; it defaults to the photos that ship with the site. */
+export function ArtistCard({ artist, hasGallery }: { artist: ArtistProfile; hasGallery?: boolean }) {
   const { t, lang } = useI18n()
   return (
     <article className="group flex flex-col overflow-hidden rounded-card bg-paper shadow-card">
@@ -29,7 +30,7 @@ export function ArtistCard({ artist }: { artist: ArtistProfile }) {
           <ButtonLink to={bookingLinkFor(artist.slug)}>
             {t.home.bookWith(artist.name)} <ArrowRight className="size-4" aria-hidden />
           </ButtonLink>
-          {portfolios[artist.slug]?.length ? (
+          {(hasGallery ?? Boolean(portfolios[artist.slug]?.length)) ? (
             <ButtonLink to={galleryLinkFor(artist.slug)} variant="outline">
               <Images className="size-4" aria-hidden /> {t.home.seeGallery}
             </ButtonLink>

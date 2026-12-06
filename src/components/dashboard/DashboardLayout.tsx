@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { CalendarDays, Clock, ExternalLink, LayoutDashboard, LogOut, Menu, Settings, Tag, UserRound, X } from 'lucide-react'
+import { CalendarDays, Clock, ExternalLink, Images, LayoutDashboard, LogOut, Menu, Settings, Tag, UserRound, X } from 'lucide-react'
 import { Logo } from '@/components/layout/Logo'
 import { SelectField } from '@/components/ui'
 import { DashboardProvider } from '@/contexts/DashboardContext'
@@ -14,6 +14,7 @@ const nav = [
   { to: '/dashboard/avtaler', label: 'Avtaler', icon: CalendarDays },
   { to: '/dashboard/tilgjengelighet', label: 'Tilgjengelighet', icon: Clock },
   { to: '/dashboard/tjenester', label: 'Tjenester og priser', icon: Tag },
+  { to: '/dashboard/galleri', label: 'Galleri', icon: Images },
   { to: '/dashboard/profil', label: 'Min profil', icon: UserRound },
   { to: '/dashboard/studio', label: 'Studio og team', icon: Settings, adminOnly: true },
 ]

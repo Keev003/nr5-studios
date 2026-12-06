@@ -16,9 +16,10 @@ const shmoky = (n: number, nb: string, en: string) => piece('shmoky', n, { nb, e
 const aj = (n: number, nb: string, en: string) => piece('aj', n, { nb, en })
 
 /**
- * Gallery per artist slug. An artist without an entry here gets no
- * "Se galleri" link. To add photos: put NN.jpg (1600px high) and NN-thumb.jpg
- * (800px high) in public/gallery/<slug>/ and list them below.
+ * The photos that shipped with the website. Since migration 012 the galleries
+ * live in the database and artists edit them in Dashbord → Galleri; this list
+ * seeded those rows and is the fallback while loading, in tests and in demo mode.
+ * The homepage's «Utvalgte tatoveringer» still picks from here (src/data/images.ts).
  */
 export const portfolios: Record<string, PortfolioImage[]> = {
   shmoky: [

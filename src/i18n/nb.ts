@@ -71,6 +71,7 @@ export const nb = {
     galleryIntro: 'Et lite utvalg fra studioet. Se hele galleriet til hver artist under Artistene.',
     viewLarger: (alt: string) => `Vis større: ${alt}`,
     by: (artist: string) => `av ${artist}`,
+    pieceBy: (artist: string) => `Tatovering av ${artist}`,
     lightbox: 'Bildevisning',
     previousImage: 'Forrige bilde',
     nextImage: 'Neste bilde',
