@@ -296,11 +296,12 @@ export function renderEmail(c: Content, lang: Lang): { html: string; text: strin
   const rowsHtml = c.rows
     .map(([k, v]) => `<tr><td style="padding:6px 16px 6px 0;color:#6e6e6e;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0;color:#171717">${esc(v).replace(/\n/g, '<br>')}</td></tr>`)
     .join('')
-  const html = `<!doctype html><html lang="${lang}"><body style="margin:0;background:#f7f7f2;font-family:Helvetica,Arial,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f2;padding:32px 16px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden">
-<tr><td style="background:#171717;padding:20px 28px;color:#ffffff;font-family:Georgia,serif;font-size:18px;letter-spacing:2px">NR5 STUDIOS</td></tr>
-<tr><td style="padding:28px">
+  // No card or coloured frame: one white page with the text straight on it, like a normal letter.
+  const html = `<!doctype html><html lang="${lang}"><body style="margin:0;padding:0;background:#ffffff;font-family:Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td style="padding:24px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td style="padding:0 0 16px;border-bottom:1px solid #e3e3dc;color:#171717;font-family:Georgia,serif;font-size:16px;letter-spacing:2px">NR5 STUDIOS</td></tr>
+<tr><td style="padding:24px 0 0">
 <h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:400;font-size:26px;color:#171717">${esc(c.heading)}</h1>
 ${c.intro.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#171717">${esc(p)}</p>`).join('')}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0;font-size:14px;line-height:1.5;border-top:1px solid #e3e3dc;padding-top:12px;width:100%">${rowsHtml}</table>
