@@ -62,7 +62,7 @@ Artists only ever see and change their own schedule and appointments – enforce
 | Dates | date-fns + `@date-fns/tz` (Europe/Oslo), React DayPicker |
 | Icons | Lucide |
 | Backend | Supabase: PostgreSQL, Auth, Storage, Edge Functions (Deno) |
-| Email | Resend (sending domain `booking.nr5studios.no`) |
+| Email | Resend (sending domain `nr5studios.no`) |
 | Hosting | Vercel (static build from GitHub) |
 | Tests | Vitest + Testing Library, PGlite (real Postgres in-process) for SQL, Deno test for Edge Functions, axe-core for accessibility |
 
@@ -98,7 +98,7 @@ data source (`src/services/demoRepository.ts`) that applies the same rules – h
 | `.env` / Vercel | `VITE_SUPABASE_ANON_KEY` | Public anon key (safe in the browser; RLS protects data). |
 | `.env` (optional) | `VITE_DATA_SOURCE=demo` | Force demo mode. |
 | Supabase → Edge Functions → Secrets | `RESEND_API_KEY` | Required for email. |
-| 〃 | `EMAIL_FROM` | `Nr5 Studios <bekreftelse@booking.nr5studios.no>` |
+| 〃 | `EMAIL_FROM` | `Nr5 Studios <booking@nr5studios.no>` (the domain must be verified in Resend) |
 | 〃 | `SITE_URL` | `https://www.nr5studios.no` (links in emails) |
 | 〃 | `EMAIL_TEST_RECIPIENT` | Optional: send *every* email here instead (testing). Remove for production. |
 
@@ -175,7 +175,11 @@ never block or duplicate a booking. Staff see delivery status per booking and ca
 
 Calendar entries contain only service, artist, reference and studio contact – no surname, phone or tattoo details.
 
-**Setup:** Resend account → API key → verify `booking.nr5studios.no` (its DKIM/SPF records are in the domene.no DNS) →
+**Who gets what:** customers get the email they typed in the booking form. Each artist gets the email they log in
+with (e.g. `shmoky@nr5studios.no`), so create artist logins with the address that should receive their bookings.
+Replies from customers go to the studio address (`studio.email`).
+
+**Setup:** Resend account → API key → verify `nr5studios.no` (its DKIM/SPF records are in the domene.no DNS) →
 set the secrets above → deploy `send-notifications`. Optional safety net: run
 [`supabase/cron-setup.sql`](supabase/cron-setup.sql) so the queue is processed every minute.
 
