@@ -27,6 +27,9 @@ export interface StaffBooking {
   cancellationPolicyAcceptedAt: string
   cancellationPolicyVersion: string
   cancellationReason: string | null
+  /** Cancelled by the customer from the link in their email, and the fee that applies (percent). */
+  cancelledByCustomer: boolean
+  cancellationFeePercent: number | null
   createdAt: string
 }
 

@@ -39,7 +39,7 @@ const minor: StaffBooking = {
   customerCity: 'Oslo',
   referenceImagePath: null, startsAt: '2027-01-15T10:00:00Z', endsAt: '2027-01-15T12:00:00Z', status: 'pending',
   requiresGuardianConsent: true, guardianConsentVerifiedAt: null, cancellationPolicyAcceptedAt: '2026-11-02T10:00:00Z',
-  cancellationPolicyVersion: '2026-11-01', cancellationReason: null, createdAt: '2026-11-02T10:00:00Z',
+  cancellationPolicyVersion: '2026-11-01', cancellationReason: null, cancelledByCustomer: false, cancellationFeePercent: null, createdAt: '2026-11-02T10:00:00Z',
 }
 
 function renderModal(booking: StaffBooking, onChanged = vi.fn()) {

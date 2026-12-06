@@ -24,6 +24,9 @@ const booking: import('./index.ts').BookingDetails = {
   referenceImagePath: 'uploads/1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed.jpg',
   requiresGuardianConsent: false,
   cancellationReason: null,
+  cancelToken: '7d1f0a9e-1111-4222-8333-944455556666',
+  cancelledByCustomer: false,
+  cancellationFeePercent: null,
   artistName: 'Shmoky',
   artistEmail: 'shmoky@nr5studios.test',
 }
@@ -76,6 +79,32 @@ Deno.test('new booking: the artist gets the reference image attached and is told
   const withoutImage = m.buildEmail(note('booking_received', 'artist'), { ...booking, referenceImagePath: null }, settings, opts)!
   assertEquals(withoutImage.attachImage, null)
   assertStringIncludes(withoutImage.text, 'Referansebilde: Ingen')
+})
+
+Deno.test('customer emails carry their own cancel link; artist emails never do', () => {
+  const link = 'https://nr5.example/avbestill/7d1f0a9e-1111-4222-8333-944455556666'
+  for (const kind of ['booking_received', 'booking_confirmed', 'booking_changed'] as const) {
+    const email = m.buildEmail(note(kind, 'customer'), booking, settings, opts)!
+    assertStringIncludes(email.html, link)
+    assertStringIncludes(email.text, `Avbestill timen: ${link}`)
+  }
+  assert(!m.buildEmail(note('booking_received', 'artist'), booking, settings, opts)!.html.includes('/avbestill/'))
+  assert(!m.buildEmail(note('booking_received', 'customer'), { ...booking, cancelToken: null }, settings, opts)!.html.includes('/avbestill/'))
+  assert(!m.buildEmail(note('booking_cancelled', 'customer'), { ...booking, status: 'cancelled' }, settings, opts)!.html.includes('/avbestill/'))
+})
+
+Deno.test('customer cancelled late: both are told the fee', () => {
+  const late = { ...booking, status: 'cancelled' as const, cancelledByCustomer: true, cancellationFeePercent: 50 }
+  const customer = m.buildEmail(note('booking_cancelled', 'customer', { previous_status: 'confirmed' }), late, settings, opts)!
+  assertMatch(customer.subject, /^Du har avbestilt timen/)
+  assertStringIncludes(customer.text, '50 % av avtalt beløp')
+  assertStringIncludes(customer.text, '750')
+  assertEquals(customer.ics?.method, 'CANCEL')
+  const artist = m.buildEmail(note('booking_cancelled', 'artist', { previous_status: 'confirmed' }), late, settings, opts)!
+  assertMatch(artist.subject, /^Kunden har avbestilt/)
+  assertStringIncludes(artist.text, 'skal faktureres kunden')
+  const free = m.buildEmail(note('booking_cancelled', 'customer'), { ...late, cancellationFeePercent: 0 }, settings, opts)!
+  assertStringIncludes(free.text, 'Avbestillingen er gratis')
 })
 
 Deno.test('base64 of large files does not overflow the stack', () => {

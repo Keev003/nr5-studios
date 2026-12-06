@@ -9,6 +9,7 @@ import NotFoundPage from '@/pages/NotFoundPage'
 // Heavier routes are code-split so the homepage stays light.
 const BookingPage = lazy(() => import('@/pages/BookingPage'))
 const BookingSuccessPage = lazy(() => import('@/pages/BookingSuccessPage'))
+const CancelBookingPage = lazy(() => import('@/pages/CancelBookingPage'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const TermsPage = lazy(() => import('@/pages/TermsPage'))
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'))
@@ -34,6 +35,7 @@ const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/booking', element: withSuspense(<BookingPage />) },
       { path: '/booking/bekreftet/:reference', element: withSuspense(<BookingSuccessPage />) },
+      { path: '/avbestill/:token', element: withSuspense(<CancelBookingPage />) },
       { path: '/galleri/:slug', element: withSuspense(<ArtistGalleryPage />) },
       { path: '/vilkar', element: withSuspense(<TermsPage />) },
       { path: '/personvern', element: withSuspense(<PrivacyPage />) },
