@@ -16,8 +16,12 @@ const booking: import('./index.ts').BookingDetails = {
   customerName: 'Kari Nordmann',
   customerEmail: 'kari@example.com',
   customerPhone: '+47 911 22 333',
+  customerAddress: 'Storgata 1',
+  customerPostalCode: '0155',
+  customerCity: 'Oslo',
   tattooPlacement: 'Venstre underarm',
   tattooDescription: 'En liten botanisk kvist',
+  referenceImagePath: 'uploads/1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed.jpg',
   requiresGuardianConsent: false,
   cancellationReason: null,
   artistName: 'Shmoky',
@@ -39,6 +43,36 @@ Deno.test('confirmed booking: customer gets Norwegian confirmation with calendar
   assertStringIncludes(email.ics!.content, 'METHOD:REQUEST')
   assertStringIncludes(email.ics!.content, 'DTSTART:20261109T090000Z')
   assertStringIncludes(email.ics!.content, 'UID:NR5-ABC234@nr5studios')
+})
+
+Deno.test('booking receipt: customer sees everything they sent, and gets their image back', () => {
+  const email = m.buildEmail(note('booking_received', 'customer'), booking, settings, opts)!
+  for (const part of ['Dette sendte du oss', 'Kari Nordmann', '+47 911 22 333', 'Storgata 1, 0155 Oslo', 'Venstre underarm', 'En liten botanisk kvist', 'Vedlagt denne e-posten']) {
+    assertStringIncludes(email.text, part)
+    assertStringIncludes(email.html, part)
+  }
+  assertEquals(email.attachImage, 'uploads/1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed.jpg')
+  // Under-age requests get the same receipt.
+  const pending = m.buildEmail(note('booking_received', 'customer'), { ...booking, status: 'pending' as const }, settings, opts)!
+  assertStringIncludes(pending.text, 'Dette sendte du oss')
+})
+
+Deno.test('receipt without an image or address says so, and only the first email carries it', () => {
+  const email = m.buildEmail(note('booking_received', 'customer'), { ...booking, referenceImagePath: null, customerAddress: null, customerPostalCode: null, customerCity: null }, settings, opts)!
+  assertStringIncludes(email.text, 'Referansebilde: Ingen')
+  assert(!email.text.includes('Adresse: Storgata'))
+  assertEquals(email.attachImage, null)
+  const later = m.buildEmail(note('booking_cancelled', 'customer'), { ...booking, status: 'cancelled' }, settings, opts)!
+  assertEquals(later.attachImage, null)
+  assert(!later.text.includes('Dette sendte du oss'))
+  // The artist does not get the image attached (they see it in the dashboard).
+  assertEquals(m.buildEmail(note('booking_received', 'artist'), booking, settings, opts)!.attachImage, null)
+})
+
+Deno.test('base64 of large files does not overflow the stack', () => {
+  const bytes = new Uint8Array(3 * 1024 * 1024).fill(65)
+  assertEquals(m.toBase64(bytes).slice(0, 8), 'QUFBQUFB')
+  assertEquals(m.toBase64(new TextEncoder().encode('Hei')), btoa('Hei'))
 })
 
 Deno.test('customer who booked in English gets English emails', () => {
