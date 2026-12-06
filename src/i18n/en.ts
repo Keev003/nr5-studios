@@ -222,11 +222,11 @@ export const en: Dictionary = {
   },
   success: {
     titleConfirmed: 'Your booking is registered!',
-    titlePending: 'Your request is registered!',
+    titlePending: 'Your booking is received – awaiting confirmation',
     reference: 'Booking reference:',
-    pendingTitle: 'The appointment is not confirmed yet',
+    pendingTitle: 'Awaiting confirmation from the artist',
     pendingText: (artist) =>
-      `The time is held for you while ${artist} looks at your request. You will receive an email with a calendar invitation once it is accepted, or a reason if it is declined.`,
+      `We have emailed you a receipt. The time is held for you while ${artist} looks at your booking. You will receive a new email with a calendar invitation once it is confirmed, or a reason if it is declined.`,
     pendingMinorText: (min) => `Because you are under ${min}, the studio also needs signed consent from a parent or guardian.`,
     artist: 'Artist',
     service: 'Service',

@@ -223,20 +223,22 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
       case 'booking_received':
         if (pending) {
           return {
-            subject: en ? `We have received your request – ${b.reference}` : `Vi har mottatt forespørselen din – ${b.reference}`,
-            heading: en ? 'Request received' : 'Forespørsel mottatt',
+            subject: en
+              ? `Booking received – awaiting confirmation (${b.reference})`
+              : `Booking mottatt – venter på bekreftelse (${b.reference})`,
+            heading: en ? 'Booking received – awaiting confirmation' : 'Booking mottatt – venter på bekreftelse',
             intro: [
-              en ? `Hi ${firstName}, thank you for your request.` : `Hei ${firstName}, takk for forespørselen.`,
+              en ? `Hi ${firstName}, thank you for your booking. We have received it.` : `Hei ${firstName}, takk for bookingen. Vi har mottatt den.`,
               en
-                ? `The time is reserved for you, but not confirmed yet: ${b.artistName} looks at every request first. You will receive a new email with a calendar invitation once it is accepted.`
-                : `Tiden er holdt av til deg, men ikke bekreftet ennå: ${b.artistName} ser på alle forespørsler først. Du får en ny e-post med kalenderinvitasjon når den er godtatt.`,
+                ? `Your booking is awaiting confirmation from ${b.artistName}. The time is held for you in the meantime. You will receive a new email with a calendar invitation once it is confirmed – or a reason if ${b.artistName} cannot take it.`
+                : `Bookingen din venter på bekreftelse fra ${b.artistName}. Tiden er holdt av til deg så lenge. Du får en ny e-post med kalenderinvitasjon når den er bekreftet – eller en begrunnelse hvis ${b.artistName} ikke kan ta den.`,
               ...(b.requiresGuardianConsent
                 ? [en
                     ? 'Because you are under the age limit, the studio also needs signed consent from a parent or guardian.'
                     : 'Fordi du er under aldersgrensen, trenger studioet også signert samtykke fra foresatte.']
                 : []),
             ],
-            rows,
+            rows: [[en ? 'Status' : 'Status', en ? `Awaiting confirmation from ${b.artistName}` : `Venter på bekreftelse fra ${b.artistName}`], ...rows],
             details: yourDetails,
             cancelLink,
             notes: !b.requiresGuardianConsent || s.guardianConsentFormUrl

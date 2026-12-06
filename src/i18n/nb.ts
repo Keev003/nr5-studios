@@ -221,11 +221,11 @@ export const nb = {
   },
   success: {
     titleConfirmed: 'Din booking er registrert!',
-    titlePending: 'Forespørselen din er registrert!',
+    titlePending: 'Bookingen din er mottatt – venter på bekreftelse',
     reference: 'Bookingreferanse:',
-    pendingTitle: 'Timen er ikke bekreftet ennå',
+    pendingTitle: 'Venter på bekreftelse fra artisten',
     pendingText: (artist: string) =>
-      `Tiden er holdt av til deg mens ${artist} ser på forespørselen. Du får en e-post med kalenderinvitasjon når den er godtatt, eller en begrunnelse hvis den blir avslått.`,
+      `Vi har sendt deg en kvittering på e-post. Tiden er holdt av til deg mens ${artist} ser på bookingen. Du får en ny e-post med kalenderinvitasjon når den er bekreftet, eller en begrunnelse hvis den blir avslått.`,
     pendingMinorText: (min: number) => `Fordi du er under ${min} år, må studioet også motta signert samtykke fra foresatte.`,
     artist: 'Artist',
     service: 'Tjeneste',
