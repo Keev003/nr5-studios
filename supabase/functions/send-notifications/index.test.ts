@@ -65,8 +65,17 @@ Deno.test('receipt without an image or address says so, and only the first email
   const later = m.buildEmail(note('booking_cancelled', 'customer'), { ...booking, status: 'cancelled' }, settings, opts)!
   assertEquals(later.attachImage, null)
   assert(!later.text.includes('Dette sendte du oss'))
-  // The artist does not get the image attached (they see it in the dashboard).
-  assertEquals(m.buildEmail(note('booking_received', 'artist'), booking, settings, opts)!.attachImage, null)
+  // The artist's later emails do not repeat the image either.
+  assertEquals(m.buildEmail(note('booking_changed', 'artist'), booking, settings, opts)!.attachImage, null)
+})
+
+Deno.test('new booking: the artist gets the reference image attached and is told so', () => {
+  const artist = m.buildEmail(note('booking_received', 'artist'), booking, settings, opts)!
+  assertEquals(artist.attachImage, 'uploads/1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed.jpg')
+  assertStringIncludes(artist.text, 'Referansebilde: Vedlagt denne e-posten')
+  const withoutImage = m.buildEmail(note('booking_received', 'artist'), { ...booking, referenceImagePath: null }, settings, opts)!
+  assertEquals(withoutImage.attachImage, null)
+  assertStringIncludes(withoutImage.text, 'Referansebilde: Ingen')
 })
 
 Deno.test('base64 of large files does not overflow the stack', () => {

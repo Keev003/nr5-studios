@@ -284,6 +284,7 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
     ['Kontakt', `${b.customerEmail} · ${b.customerPhone}`],
     ['Plassering', b.tattooPlacement],
     ['Idé', b.tattooDescription],
+    ['Referansebilde', b.referenceImagePath ? 'Vedlagt denne e-posten' : 'Ingen'],
     ['Referanse', b.reference],
   ]
   const dashboard = { label: 'Åpne i dashbordet', href: `${siteUrl}/dashboard/avtaler` }
@@ -382,8 +383,9 @@ export function buildEmail(n: Notification, b: BookingDetails, s: Settings, opts
         }),
       }
     : null
-  // The customer gets their own reference image back with the receipt.
-  const attachImage = n.recipient === 'customer' && content.details ? b.referenceImagePath : null
+  // The first email about a booking carries the reference image: the artist needs it to prepare,
+  // and the customer gets their own image back with the receipt.
+  const attachImage = n.kind === 'booking_received' ? b.referenceImagePath : null
   return { to, subject: content.subject, html, text, ics, attachImage }
 }
 
