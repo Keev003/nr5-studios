@@ -86,6 +86,9 @@ export interface CustomerInfo {
   dateOfBirth: string
   email: string
   phone: string
+  address: string
+  postalCode: string
+  city: string
   tattooPlacement: string
   tattooDescription: string
 }

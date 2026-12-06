@@ -12,6 +12,10 @@ export interface StaffBooking {
   customerEmail: string
   customerPhone: string
   customerDateOfBirth: string
+  /** Null for bookings made before the address became required. */
+  customerAddress: string | null
+  customerPostalCode: string | null
+  customerCity: string | null
   tattooPlacement: string
   tattooDescription: string
   referenceImagePath: string | null

@@ -74,6 +74,9 @@ describe('Step 5 – cancellation policy', () => {
       dateOfBirth: '1990-01-01',
       email: 'test@example.com',
       phone: '+47 400 00 000',
+      address: 'Storgata 1',
+      postalCode: '0155',
+      city: 'Oslo',
       tattooPlacement: 'Rygg',
       tattooDescription: 'En stor geometrisk mandala.',
     },
@@ -109,11 +112,11 @@ describe('Step 5 – cancellation policy', () => {
     expect(screen.getByText(/faktureres 50 % av det avtalte beløpet/)).toBeInTheDocument()
     expect(screen.getByText(/manglende oppmøte uten forhåndsvarsel faktureres 100 %/)).toBeInTheDocument()
 
-    const checkbox = screen.getByRole('checkbox', { name: /lest og forstått avbestillingsvilkårene/ })
+    const checkbox = screen.getByRole('checkbox', { name: /godtar avbestillingsvilkårene/ })
     expect(checkbox).not.toBeChecked()
 
     await userEvent.click(screen.getByRole('button', { name: /bekreft booking/i }))
-    expect(screen.getByText(/du må bekrefte avbestillingsvilkårene/i)).toBeInTheDocument()
+    expect(screen.getByText(/du må godta avbestillingsvilkårene/i)).toBeInTheDocument()
     expect(create).not.toHaveBeenCalled()
 
     await userEvent.click(checkbox)

@@ -26,7 +26,7 @@ const content: Record<'nb' | 'en', { title: string; updated: string; draft: stri
       {
         heading: 'Hva vi lagrer',
         body: [
-          'Når du booker en time lagrer vi: navn, fødselsdato, e-post, telefonnummer, plassering og beskrivelse av tatoveringen, eventuelt referansebilde, valgt artist, tjeneste og tidspunkt, samt når du godtok avbestillingsvilkårene og hvilken versjon av dem.',
+          'Når du booker en time lagrer vi: navn, fødselsdato, e-post, telefonnummer, adresse, plassering og beskrivelse av tatoveringen, eventuelt referansebilde, valgt artist, tjeneste og tidspunkt, samt når du godtok avbestillingsvilkårene og hvilken versjon av dem.',
           'Vi lagrer ikke betalingsopplysninger. Det betales ikke noe på nettsiden.',
         ],
       },
@@ -78,7 +78,7 @@ const content: Record<'nb' | 'en', { title: string; updated: string; draft: stri
       {
         heading: 'What we store',
         body: [
-          'When you book an appointment we store: your name, date of birth, email, phone number, the placement and description of the tattoo, any reference image, the chosen artist, service and time, and when you accepted the cancellation terms and which version.',
+          'When you book an appointment we store: your name, date of birth, email, phone number, address, the placement and description of the tattoo, any reference image, the chosen artist, service and time, and when you accepted the cancellation terms and which version.',
           'We do not store payment details. Nothing is paid on the website.',
         ],
       },
