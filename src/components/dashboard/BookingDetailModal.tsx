@@ -152,6 +152,7 @@ export function BookingDetailModal({ booking, onClose, onChanged }: Props) {
             {artists.length > 1 && <Row label="Artist">{artists.find((a) => a.id === b.artistId)?.name}</Row>}
             <Row label="E-post"><a href={`mailto:${b.customerEmail}`} className="text-olive underline">{b.customerEmail}</a></Row>
             <Row label="Telefon"><a href={`tel:${b.customerPhone.replace(/\s/g, '')}`} className="text-olive underline">{b.customerPhone}</a></Row>
+            {b.customerAddress && <Row label="Adresse">{b.customerAddress}, {b.customerPostalCode} {b.customerCity}</Row>}
             <Row label="Alder på timedato">{age} år</Row>
             <Row label="Plassering">{b.tattooPlacement}</Row>
             <Row label="Beskrivelse"><span className="whitespace-pre-line">{b.tattooDescription}</span></Row>

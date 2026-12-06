@@ -5,6 +5,9 @@ const valid = {
   dateOfBirth: '1995-04-12',
   email: 'kari@example.com',
   phone: '+47 412 34 567',
+  address: 'Storgata 1',
+  postalCode: '0155',
+  city: 'Oslo',
   tattooPlacement: 'Venstre underarm',
   tattooDescription: 'En liten botanisk linjetegning av en kvist.',
 }
@@ -21,6 +24,10 @@ describe('customerSchema', () => {
     ['email', 'ikke-en-epost'],
     ['phone', '123'],
     ['phone', 'tlf 41234567'],
+    ['address', ''],
+    ['postalCode', ''],
+    ['postalCode', '!'],
+    ['city', ' '],
     ['tattooPlacement', ''],
     ['tattooDescription', 'kort'],
   ])('rejects invalid %s (%j)', (field, value) => {

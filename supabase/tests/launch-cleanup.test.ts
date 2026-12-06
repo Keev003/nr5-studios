@@ -13,7 +13,7 @@ beforeEach(async () => {
     const ok = await db
       .query(`select public.create_booking('6f1c2c1e-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000001',
         (date_trunc('day', now() at time zone 'Europe/Oslo') + interval '${day} days' + interval '13 hours') at time zone 'Europe/Oslo',
-        'Test Testesen','verifisering@example.com','+47 400 00 000','1990-01-01','Arm','En testbeskrivelse her',null,true,'2026-11-04')`)
+        'Test Testesen','verifisering@example.com','+47 400 00 000','1990-01-01','Arm','En testbeskrivelse her',null,true,'2026-11-04',null,'nb','Storgata 1','0155','Oslo')`)
       .then(() => true, () => false)
     if (ok) break
   }

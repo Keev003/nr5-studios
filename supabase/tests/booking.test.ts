@@ -27,11 +27,14 @@ interface BookingArgs {
   accepted?: boolean
   version?: string
   website?: string | null
+  address?: string | null
+  postalCode?: string | null
+  city?: string | null
 }
 
 async function book(db: TestDb, a: BookingArgs = {}) {
   const res = await db.query<{ r: Record<string, unknown> }>(
-    'select public.create_booking($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) as r',
+    'select public.create_booking($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) as r',
     [
       a.artist ?? ARTISTS.shmoky,
       a.service ?? SERVICES.small,
@@ -46,6 +49,10 @@ async function book(db: TestDb, a: BookingArgs = {}) {
       a.accepted ?? true,
       a.version ?? '2026-11-04',
       a.website ?? null,
+      'nb',
+      a.address === undefined ? 'Storgata 1' : a.address,
+      a.postalCode === undefined ? '0155' : a.postalCode,
+      a.city === undefined ? 'Oslo' : a.city,
     ],
   )
   return res.rows[0]!.r
@@ -165,10 +172,19 @@ describe('create_booking', () => {
     ['invalid', { email: 'not-an-email' }],
     ['invalid', { phone: '123' }],
     ['invalid', { description: 'short' }],
+    ['invalid', { address: null }],
+    ['invalid', { postalCode: '' }],
+    ['invalid', { city: ' ' }],
     ['invalid', { image: 'uploads/does-not-exist.jpg' }],
     ['not_found', { service: '00000000-0000-0000-0000-000000000000' }],
   ] as const)('rejects with %s for %j', async (code, args) => {
     await expect(asAnon(db, () => book(db, args))).rejects.toThrow(code)
+  })
+
+  it('stores the customer address, trimmed', async () => {
+    const r = await asAnon(db, () => book(db, { address: '  Storgata 1 ', postalCode: ' 0155', city: 'Oslo ' }))
+    const rows = (await db.query(`select customer_address, customer_postal_code, customer_city from bookings where booking_reference = $1`, [r.reference])).rows
+    expect(rows).toEqual([{ customer_address: 'Storgata 1', customer_postal_code: '0155', customer_city: 'Oslo' }])
   })
 
   it('rate-limits repeated bookings from the same email', async () => {

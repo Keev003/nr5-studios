@@ -32,6 +32,9 @@ export function CustomerStep({ settings, onBack, onNext }: { settings: StudioSet
       dateOfBirth: '',
       email: '',
       phone: '',
+      address: '',
+      postalCode: '',
+      city: '',
       tattooPlacement: '',
       tattooDescription: '',
       ...draft.customer,
@@ -70,6 +73,11 @@ export function CustomerStep({ settings, onBack, onNext }: { settings: StudioSet
           <div className="sm:col-span-2">
             <InputField label={t.booking.email} type="email" inputMode="email" autoComplete="email" required hint={t.booking.emailHint} error={errors.email?.message} {...register('email')} />
           </div>
+          <div className="sm:col-span-2">
+            <InputField label={t.booking.address} autoComplete="street-address" required error={errors.address?.message} {...register('address')} />
+          </div>
+          <InputField label={t.booking.postalCode} autoComplete="postal-code" inputMode="numeric" required error={errors.postalCode?.message} {...register('postalCode')} />
+          <InputField label={t.booking.city} autoComplete="address-level2" required error={errors.city?.message} {...register('city')} />
         </fieldset>
 
         {ageCheck && <AgeNotice check={ageCheck} settings={settings} />}

@@ -103,6 +103,7 @@ export function ReviewStep({ artist, service, settings, onEdit, onBack, onBooked
         <SummaryBlock title={t.booking.contactInfo} step={3} onEdit={onEdit}>
           <p className="font-medium">{customer.fullName}</p>
           <p className="text-sm text-muted">{customer.email} · {customer.phone}</p>
+          <p className="text-sm text-muted">{customer.address}, {customer.postalCode} {customer.city}</p>
         </SummaryBlock>
         <SummaryBlock title={t.booking.tattoo} step={3} onEdit={onEdit}>
           <p className="text-sm"><span className="text-muted">{t.booking.placementLabel}</span> {customer.tattooPlacement}</p>

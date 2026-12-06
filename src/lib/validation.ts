@@ -26,6 +26,9 @@ export function makeCustomerSchema(m: Dictionary['validation']) {
         const digits = p.replace(/\D/g, '').length
         return digits >= 8 && digits <= 15
       }, m.phone),
+    address: z.string().trim().min(3, m.address).max(150, m.address),
+    postalCode: z.string().trim().regex(/^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/, m.postalCode),
+    city: z.string().trim().min(2, m.city).max(100, m.city),
     tattooPlacement: z.string().trim().min(2, m.placement).max(100),
     tattooDescription: z.string().trim().min(10, m.descriptionShort).max(2000, m.descriptionLong),
   })
