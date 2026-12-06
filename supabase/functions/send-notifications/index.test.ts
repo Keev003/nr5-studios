@@ -134,7 +134,9 @@ Deno.test('every new booking is a request: held, not confirmed, artist asked to 
   const pending = { ...booking, status: 'pending' as const }
   const customer = m.buildEmail(note('booking_received', 'customer'), pending, settings, opts)!
   assertEquals(customer.ics, null)
-  assertStringIncludes(customer.text, 'Tiden er holdt av til deg, men ikke bekreftet ennå')
+  assertMatch(customer.subject, /^Booking mottatt – venter på bekreftelse/)
+  assertStringIncludes(customer.text, 'Venter på bekreftelse fra Shmoky')
+  assertStringIncludes(customer.text, 'Dette sendte du oss')
   assert(!customer.text.includes('aldersgrensen'), 'adult got the under-age text')
   assert(!customer.text.includes('samtykke.pdf'), 'adult got the consent form')
   const artist = m.buildEmail(note('booking_received', 'artist'), pending, settings, opts)!
