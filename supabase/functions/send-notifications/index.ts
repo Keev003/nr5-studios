@@ -49,8 +49,14 @@ export interface BookingDetails {
   customerName: string
   customerEmail: string
   customerPhone: string
+  /** Null for bookings made before the address became required. */
+  customerAddress: string | null
+  customerPostalCode: string | null
+  customerCity: string | null
   tattooPlacement: string
   tattooDescription: string
+  /** Private storage path of the customer's reference image, if any. */
+  referenceImagePath: string | null
   requiresGuardianConsent: boolean
   cancellationReason: string | null
   artistName: string
@@ -68,6 +74,8 @@ export interface Email {
   to: string
   subject: string
   html: string
+  /** Storage path of an image to attach (the customer's own reference image). */
+  attachImage?: string | null
   text: string
   ics: { content: string; method: 'REQUEST' | 'CANCEL' } | null
 }
@@ -153,6 +161,8 @@ interface Content {
   heading: string
   intro: string[]
   rows: [string, string][]
+  /** A second table, e.g. «what you sent us» in the customer's receipt. */
+  details?: { heading: string; rows: [string, string][] } | null
   notes: string[]
   link?: { label: string; href: string } | null
   ics: 'REQUEST' | 'CANCEL' | null
@@ -181,6 +191,20 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
       : `Avbestilling: gratis frem til ${s.cancellationDeadlineHours} timer før. Mellom ${s.cancellationDeadlineHours} og ${s.lateCancellationHours} timer før faktureres ${s.lateCancellationPercent} % av avtalt beløp; under ${s.lateCancellationHours} timer før eller ved manglende oppmøte 100 %.`
     const contact = en ? `Questions? Email us at ${STUDIO.email}.` : `Spørsmål? Send en e-post til ${STUDIO.email}.`
     const firstName = b.customerName.split(' ')[0]
+    // A receipt of everything the customer filled in, so they can check it.
+    const address = [b.customerAddress, [b.customerPostalCode, b.customerCity].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+    const yourDetails = {
+      heading: en ? 'What you sent us' : 'Dette sendte du oss',
+      rows: [
+        [en ? 'Name' : 'Navn', b.customerName],
+        [en ? 'Email' : 'E-post', b.customerEmail],
+        [en ? 'Phone' : 'Telefon', b.customerPhone],
+        ...(address ? [[en ? 'Address' : 'Adresse', address]] : []),
+        [en ? 'Placement' : 'Plassering', b.tattooPlacement],
+        [en ? 'Your idea' : 'Idéen din', b.tattooDescription],
+        [en ? 'Reference image' : 'Referansebilde', b.referenceImagePath ? (en ? 'Attached to this email' : 'Vedlagt denne e-posten') : (en ? 'None' : 'Ingen')],
+      ] as [string, string][],
+    }
 
     switch (n.kind) {
       case 'booking_received':
@@ -195,6 +219,7 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
                 : 'Timen er ikke bekreftet ennå. Fordi du er under aldersgrensen, trenger studioet signert samtykke fra foresatte og vil vurdere forespørselen. Du får en ny e-post med kalenderinvitasjon når timen er godkjent.',
             ],
             rows,
+            details: yourDetails,
             notes: s.guardianConsentFormUrl
               ? [contact]
               : [en ? 'The studio will email you the consent form.' : 'Studioet sender deg samtykkeskjemaet på e-post.', contact],
@@ -210,6 +235,7 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
           intro: [en ? `Hi ${firstName}, we look forward to seeing you!` : `Hei ${firstName}, vi gleder oss til å se deg!`,
             en ? 'The calendar invitation is attached.' : 'Kalenderinvitasjonen ligger vedlagt.'],
           rows,
+          details: yourDetails,
           notes: [terms, contact],
           link: { label: en ? 'Booking terms' : 'Bookingvilkår', href: `${siteUrl}/vilkar` },
           ics: 'REQUEST',
@@ -293,9 +319,15 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
 const absolute = (url: string, siteUrl: string) => (/^https?:\/\//.test(url) ? url : `${siteUrl}${url.startsWith('/') ? '' : '/'}${url}`)
 
 export function renderEmail(c: Content, lang: Lang): { html: string; text: string } {
-  const rowsHtml = c.rows
-    .map(([k, v]) => `<tr><td style="padding:6px 16px 6px 0;color:#6e6e6e;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0;color:#171717">${esc(v).replace(/\n/g, '<br>')}</td></tr>`)
-    .join('')
+  const tableRows = (rows: [string, string][]) =>
+    rows
+      .map(([k, v]) => `<tr><td width="130" style="width:130px;padding:6px 16px 6px 0;color:#6e6e6e;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;color:#171717">${esc(v).replace(/\n/g, '<br>')}</td></tr>`)
+      .join('')
+  const rowsHtml = tableRows(c.rows)
+  const detailsHtml = c.details
+    ? `<h2 style="margin:28px 0 0;font-family:Georgia,serif;font-weight:400;font-size:19px;color:#171717">${esc(c.details.heading)}</h2>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:12px 0 20px;font-size:14px;line-height:1.5;border-top:1px solid #e3e3dc;padding-top:12px;width:100%">${tableRows(c.details.rows)}</table>`
+    : ''
   // No card or coloured frame: one white page with the text straight on it, like a normal letter.
   const html = `<!doctype html><html lang="${lang}"><body style="margin:0;padding:0;background:#ffffff;font-family:Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td style="padding:24px 0">
@@ -305,7 +337,7 @@ export function renderEmail(c: Content, lang: Lang): { html: string; text: strin
 <h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:400;font-size:26px;color:#171717">${esc(c.heading)}</h1>
 ${c.intro.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#171717">${esc(p)}</p>`).join('')}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0;font-size:14px;line-height:1.5;border-top:1px solid #e3e3dc;padding-top:12px;width:100%">${rowsHtml}</table>
-${c.link ? `<p style="margin:24px 0"><a href="${esc(c.link.href)}" style="display:inline-block;background:#66734a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:14px">${esc(c.link.label)}</a></p>` : ''}
+${detailsHtml}${c.link ? `<p style="margin:24px 0"><a href="${esc(c.link.href)}" style="display:inline-block;background:#66734a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:14px">${esc(c.link.label)}</a></p>` : ''}
 ${c.notes.map((p) => `<p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:#6e6e6e">${esc(p)}</p>`).join('')}
 </td></tr></table></td></tr></table></body></html>`
   const text = [
@@ -314,6 +346,7 @@ ${c.notes.map((p) => `<p style="margin:0 0 10px;font-size:13px;line-height:1.6;c
     ...c.intro,
     '',
     ...c.rows.map(([k, v]) => `${k}: ${v}`),
+    ...(c.details ? ['', c.details.heading, ...c.details.rows.map(([k, v]) => `${k}: ${v}`)] : []),
     '',
     ...(c.link ? [`${c.link.label}: ${c.link.href}`, ''] : []),
     ...c.notes,
@@ -349,7 +382,9 @@ export function buildEmail(n: Notification, b: BookingDetails, s: Settings, opts
         }),
       }
     : null
-  return { to, subject: content.subject, html, text, ics }
+  // The customer gets their own reference image back with the receipt.
+  const attachImage = n.recipient === 'customer' && content.details ? b.referenceImagePath : null
+  return { to, subject: content.subject, html, text, ics, attachImage }
 }
 
 /** Minutes to wait before the next attempt: 1, 5, 15, 60 … */
@@ -359,7 +394,16 @@ export const backoffMinutes = (attempts: number) => [1, 5, 15, 60, 240][Math.min
 export const addressOf = (from: string) => from.match(/<([^>]+)>/)?.[1] ?? from
 
 // ----------------------------------------------------------------- sending
-async function sendWithResend(email: Email, opts: { apiKey: string; from: string; idempotencyKey: string; testRecipient?: string }) {
+/** Base64 without spreading a large byte array onto the call stack. */
+export function toBase64(bytes: Uint8Array): string {
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(binary)
+}
+
+type Attachment = { filename: string; content: string; content_type?: string }
+
+async function sendWithResend(email: Email, opts: { apiKey: string; from: string; idempotencyKey: string; testRecipient?: string; extraAttachments?: Attachment[] }) {
   const redirected = opts.testRecipient && opts.testRecipient !== email.to
   const body: Record<string, unknown> = {
     from: opts.from,
@@ -369,13 +413,15 @@ async function sendWithResend(email: Email, opts: { apiKey: string; from: string
     text: email.text,
     reply_to: STUDIO.email,
   }
+  const attachments: Attachment[] = [...(opts.extraAttachments ?? [])]
   if (email.ics) {
-    body.attachments = [{
+    attachments.unshift({
       filename: email.ics.method === 'CANCEL' ? 'avlyst.ics' : 'invitasjon.ics',
-      content: btoa(String.fromCharCode(...new TextEncoder().encode(email.ics.content))),
+      content: toBase64(new TextEncoder().encode(email.ics.content)),
       content_type: `text/calendar; charset=utf-8; method=${email.ics.method}`,
-    }]
+    })
   }
+  if (attachments.length) body.attachments = attachments
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${opts.apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': opts.idempotencyKey },
@@ -441,8 +487,12 @@ export async function handler(req: Request): Promise<Response> {
         customerName: r.customer_name,
         customerEmail: r.customer_email,
         customerPhone: r.customer_phone,
+        customerAddress: r.customer_address ?? null,
+        customerPostalCode: r.customer_postal_code ?? null,
+        customerCity: r.customer_city ?? null,
         tattooPlacement: r.tattoo_placement,
         tattooDescription: r.tattoo_description,
+        referenceImagePath: r.reference_image_path ?? null,
         requiresGuardianConsent: r.requires_guardian_consent,
         cancellationReason: r.cancellation_reason,
         artistName: r.artists?.name ?? '',
@@ -450,7 +500,16 @@ export async function handler(req: Request): Promise<Response> {
       }
       const email = buildEmail(n, details, settings, { siteUrl, fromAddress: addressOf(from) })
       if (!email) throw new Error('no_recipient')
-      const messageId = await sendWithResend(email, { apiKey, from, idempotencyKey: n.id, testRecipient })
+      const extraAttachments: Attachment[] = []
+      if (email.attachImage) {
+        // A missing or unreadable image must not stop the receipt itself.
+        const { data: file } = await db.storage.from('reference-images').download(email.attachImage)
+        if (file) {
+          const ext = email.attachImage.split('.').pop() ?? 'jpg'
+          extraAttachments.push({ filename: `referansebilde.${ext}`, content: toBase64(new Uint8Array(await file.arrayBuffer())) })
+        }
+      }
+      const messageId = await sendWithResend(email, { apiKey, from, idempotencyKey: n.id, testRecipient, extraAttachments })
       await db.from('notifications').update({ status: 'sent', sent_at: new Date().toISOString(), provider_message_id: messageId, last_error: null }).eq('id', n.id)
       sent++
     } catch (e) {
