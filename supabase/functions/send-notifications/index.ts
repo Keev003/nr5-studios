@@ -59,6 +59,11 @@ export interface BookingDetails {
   referenceImagePath: string | null
   requiresGuardianConsent: boolean
   cancellationReason: string | null
+  /** Secret for the customer's «cancel appointment» link (null before the feature existed). */
+  cancelToken: string | null
+  cancelledByCustomer: boolean
+  /** Percent of the price the customer's own cancellation costs. */
+  cancellationFeePercent: number | null
   artistName: string
   artistEmail: string | null
 }
@@ -165,6 +170,8 @@ interface Content {
   details?: { heading: string; rows: [string, string][] } | null
   notes: string[]
   link?: { label: string; href: string } | null
+  /** The customer's own «cancel appointment» button, shown under the main one. */
+  cancelLink?: { label: string; href: string } | null
   ics: 'REQUEST' | 'CANCEL' | null
 }
 
@@ -191,6 +198,10 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
       : `Avbestilling: gratis frem til ${s.cancellationDeadlineHours} timer før. Mellom ${s.cancellationDeadlineHours} og ${s.lateCancellationHours} timer før faktureres ${s.lateCancellationPercent} % av avtalt beløp; under ${s.lateCancellationHours} timer før eller ved manglende oppmøte 100 %.`
     const contact = en ? `Questions? Email us at ${STUDIO.email}.` : `Spørsmål? Send en e-post til ${STUDIO.email}.`
     const firstName = b.customerName.split(' ')[0]
+    const cancelLink = b.cancelToken
+      ? { label: en ? 'Cancel appointment' : 'Avbestill timen', href: `${siteUrl}/avbestill/${b.cancelToken}` }
+      : null
+    const feeNok = Math.round((b.priceNok * (b.cancellationFeePercent ?? 0)) / 100)
     // A receipt of everything the customer filled in, so they can check it.
     const address = [b.customerAddress, [b.customerPostalCode, b.customerCity].filter(Boolean).join(' ')].filter(Boolean).join(', ')
     const yourDetails = {
@@ -220,6 +231,7 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
             ],
             rows,
             details: yourDetails,
+            cancelLink,
             notes: s.guardianConsentFormUrl
               ? [contact]
               : [en ? 'The studio will email you the consent form.' : 'Studioet sender deg samtykkeskjemaet på e-post.', contact],
@@ -238,6 +250,7 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
           details: yourDetails,
           notes: [terms, contact],
           link: { label: en ? 'Booking terms' : 'Bookingvilkår', href: `${siteUrl}/vilkar` },
+          cancelLink,
           ics: 'REQUEST',
         }
       case 'booking_confirmed':
@@ -248,9 +261,30 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
             en ? 'The calendar invitation is attached.' : 'Kalenderinvitasjonen ligger vedlagt.'],
           rows,
           notes: [terms, contact],
+          cancelLink,
           ics: 'REQUEST',
         }
       case 'booking_cancelled':
+        if (b.cancelledByCustomer) {
+          const fee = b.cancellationFeePercent ?? 0
+          return {
+            subject: en ? `You have cancelled your appointment – ${b.reference}` : `Du har avbestilt timen – ${b.reference}`,
+            heading: en ? 'Appointment cancelled' : 'Timen er avbestilt',
+            intro: [
+              en ? `Hi ${firstName}, we have registered that you cancelled your appointment on ${shortWhen}.` : `Hei ${firstName}, vi har registrert at du har avbestilt timen din ${shortWhen}.`,
+              fee > 0
+                ? en
+                  ? `Because the cancellation was made late, ${fee}% of the agreed amount (about ${fmtPrice(feeNok, lang)}) will be invoiced under the cancellation terms. The studio will send the invoice separately.`
+                  : `Fordi avbestillingen kom sent, faktureres ${fee} % av avtalt beløp (ca. ${fmtPrice(feeNok, lang)}) etter avbestillingsvilkårene. Studioet sender faktura separat.`
+                : en ? 'The cancellation is free of charge.' : 'Avbestillingen er gratis.',
+              en ? 'You are welcome to book a new time on our website.' : 'Du er velkommen til å booke en ny time på nettsiden.',
+            ],
+            rows: rows.slice(0, 4),
+            notes: [contact],
+            link: { label: en ? 'Book a new time' : 'Book ny time', href: `${siteUrl}/booking` },
+            ics: wasConfirmed ? 'CANCEL' : null,
+          }
+        }
         return {
           subject: en ? `Your appointment has been cancelled – ${b.reference}` : `Timen din er avlyst – ${b.reference}`,
           heading: en ? 'Appointment cancelled' : 'Timen er avlyst',
@@ -271,6 +305,7 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
           intro: [en ? `Hi ${firstName}, your appointment has a new time. The updated calendar invitation is attached.` : `Hei ${firstName}, timen din har fått ny tid. Oppdatert kalenderinvitasjon ligger vedlagt.`],
           rows,
           notes: [terms, contact],
+          cancelLink,
           ics: pending ? null : 'REQUEST',
         }
     }
@@ -307,9 +342,16 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
       return { subject: `Bekreftet: ${b.serviceName} ${shortWhen}`, heading: 'Avtale bekreftet', intro: ['Avtalen er bekreftet. Kalenderinvitasjonen ligger vedlagt.'], rows, notes: [], link: dashboard, ics: 'REQUEST' }
     case 'booking_cancelled':
       return {
-        subject: `Avlyst: ${b.serviceName} ${shortWhen}`,
+        subject: b.cancelledByCustomer ? `Kunden har avbestilt: ${b.serviceName} ${shortWhen}` : `Avlyst: ${b.serviceName} ${shortWhen}`,
         heading: 'Avtale avlyst',
-        intro: ['Avtalen er avlyst og tiden er ledig igjen.', ...(b.cancellationReason ? [`Begrunnelse: ${b.cancellationReason}`] : [])],
+        intro: b.cancelledByCustomer
+          ? [
+              'Kunden har avbestilt timen selv, og tiden er ledig igjen.',
+              (b.cancellationFeePercent ?? 0) > 0
+                ? `Avbestillingen kom sent: ${b.cancellationFeePercent} % av avtalt beløp (ca. ${fmtPrice(Math.round((b.priceNok * (b.cancellationFeePercent ?? 0)) / 100), 'nb')}) skal faktureres kunden.`
+                : 'Avbestillingen kom i god tid, så det er ikke noe gebyr.',
+            ]
+          : ['Avtalen er avlyst og tiden er ledig igjen.', ...(b.cancellationReason ? [`Begrunnelse: ${b.cancellationReason}`] : [])],
         rows: rows.slice(0, 3), notes: [], link: dashboard, ics: wasConfirmed ? 'CANCEL' : null,
       }
     case 'booking_changed':
@@ -340,6 +382,7 @@ ${c.intro.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;c
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0;font-size:14px;line-height:1.5;border-top:1px solid #e3e3dc;padding-top:12px;width:100%">${rowsHtml}</table>
 ${detailsHtml}${c.link ? `<p style="margin:24px 0"><a href="${esc(c.link.href)}" style="display:inline-block;background:#66734a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:14px">${esc(c.link.label)}</a></p>` : ''}
 ${c.notes.map((p) => `<p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:#6e6e6e">${esc(p)}</p>`).join('')}
+${c.cancelLink ? `<p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #e3e3dc;font-size:13px;line-height:1.6;color:#6e6e6e">${esc(lang === 'en' ? 'Can’t make it?' : 'Kan du ikke komme?')}</p><p style="margin:8px 0 0"><a href="${esc(c.cancelLink.href)}" style="display:inline-block;border:1px solid #171717;color:#171717;text-decoration:none;padding:10px 22px;border-radius:999px;font-size:14px">${esc(c.cancelLink.label)}</a></p>` : ''}
 </td></tr></table></td></tr></table></body></html>`
   const text = [
     c.heading,
@@ -351,6 +394,7 @@ ${c.notes.map((p) => `<p style="margin:0 0 10px;font-size:13px;line-height:1.6;c
     '',
     ...(c.link ? [`${c.link.label}: ${c.link.href}`, ''] : []),
     ...c.notes,
+    ...(c.cancelLink ? ['', `${c.cancelLink.label}: ${c.cancelLink.href}`] : []),
   ].join('\n')
   return { html, text }
 }
@@ -497,6 +541,9 @@ export async function handler(req: Request): Promise<Response> {
         referenceImagePath: r.reference_image_path ?? null,
         requiresGuardianConsent: r.requires_guardian_consent,
         cancellationReason: r.cancellation_reason,
+        cancelToken: r.cancel_token ?? null,
+        cancelledByCustomer: r.cancelled_by_customer ?? false,
+        cancellationFeePercent: r.cancellation_fee_percent ?? null,
         artistName: r.artists?.name ?? '',
         artistEmail: r.artists?.profiles?.email ?? null,
       }

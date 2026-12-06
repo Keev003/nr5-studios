@@ -124,6 +124,7 @@ transaction: everything or nothing). Existing project: run only the migrations n
 | `…08_cancellation_tiers.sql` | Studio's tiered cancellation terms (48 h free / 50 % / 100 %), terms version 2026-11-04 |
 | `…09_consent_form_optional.sql` | No placeholder consent form; an empty link means the studio emails it |
 | `…10_customer_address.sql` | Customers must give street address, postal code and city when booking |
+| `…11_customer_cancellation.sql` | Secret per-booking cancel link; customers cancel themselves and must accept any late fee |
 
 **Launch cleanup (live database, once):** [`supabase/launch-cleanup.sql`](supabase/launch-cleanup.sql) deletes the
 test bookings, the example working hours/vacation and the three `@nr5studios.test` logins, and keeps the services,

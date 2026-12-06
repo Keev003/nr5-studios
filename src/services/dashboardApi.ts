@@ -43,6 +43,8 @@ const toBooking = (r: any): StaffBooking => ({
   cancellationPolicyAcceptedAt: r.cancellation_policy_accepted_at,
   cancellationPolicyVersion: r.cancellation_policy_version,
   cancellationReason: r.cancellation_reason,
+  cancelledByCustomer: r.cancelled_by_customer ?? false,
+  cancellationFeePercent: r.cancellation_fee_percent ?? null,
   createdAt: r.created_at,
 })
 

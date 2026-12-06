@@ -176,6 +176,13 @@ export function BookingDetailModal({ booking, onClose, onChanged }: Props) {
               </Row>
             )}
             <Row label="Avbestillingsvilkår">Akseptert {dateTime(b.cancellationPolicyAcceptedAt)} (versjon {b.cancellationPolicyVersion})</Row>
+            {b.cancelledByCustomer && (
+              <Row label="Avbestilt av kunden">
+                {b.cancellationFeePercent
+                  ? `Gebyr ${b.cancellationFeePercent} % – ca. ${formatPrice(Math.round((b.priceNok * b.cancellationFeePercent) / 100))} skal faktureres`
+                  : 'Gratis (i god tid)'}
+              </Row>
+            )}
             {b.cancellationReason && <Row label="Avlysningsgrunn">{b.cancellationReason}</Row>}
             <Row label="Booket">{dateTime(b.createdAt)}</Row>
             <Row label="E-post">
