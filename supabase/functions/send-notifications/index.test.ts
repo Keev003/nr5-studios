@@ -204,3 +204,12 @@ Deno.test('handler refuses GET and waits when no API key is configured', async (
   assertEquals(res.status, 503)
   assertEquals((await res.json()).error, 'email_not_configured')
 })
+
+Deno.test('emails use the brand look: black page, gold logo from the website, tagline', () => {
+  const email = m.buildEmail(note('booking_received', 'customer'), booking, settings, opts)!
+  assertStringIncludes(email.html, 'bgcolor="#0b0b0b"')
+  assertStringIncludes(email.html, 'src="https://nr5.example/brand/nr5-email-logo.png"')
+  assertStringIncludes(email.html, 'alt="NR.5 STUDIOS"')
+  assertStringIncludes(email.html, 'Tattoo &#8212; Art &#8212; Culture')
+  assert(!email.html.includes('Georgia'), 'old serif layout left behind')
+})
