@@ -31,7 +31,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: M
       onClick={(e) => e.target === e.currentTarget && onClose()}
       aria-label={title}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] rounded-card bg-paper p-0 text-ink shadow-card backdrop:bg-ink/50',
+        'm-auto w-[calc(100%-2rem)] rounded-card bg-paper p-0 text-ink shadow-card backdrop:bg-brand-black/70 backdrop:backdrop-blur-sm',
         'max-h-[90dvh] overflow-hidden',
         widths[size],
       )}

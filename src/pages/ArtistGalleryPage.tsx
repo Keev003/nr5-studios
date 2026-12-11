@@ -45,7 +45,7 @@ function ArtistGallery({ artist }: { artist: ArtistProfile }) {
       <header className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-olive">{artist.role[lang]}</p>
-          <h1 className="mt-2 text-3xl font-light sm:text-4xl">{artist.name}</h1>
+          <h1 className="mt-2 text-4xl font-bold uppercase leading-[0.95] sm:text-5xl">{artist.name}</h1>
           <p className="mt-4 leading-relaxed text-muted">{t.home.galleryPageIntro(artist.name)}</p>
           <ul className="mt-5 flex flex-wrap gap-2" aria-label={t.home.stylesOf(artist.name)}>
             {artist.specialties.map((s) => (

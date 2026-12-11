@@ -1,33 +1,107 @@
 @import 'tailwindcss';
 
-/* Design tokens — single source of truth for colours, type and radii. */
+/*
+ * Design tokens — single source of truth for colours, type and radii.
+ * Brand book v2.0: five colours only, Space Grotesk + Inter.
+ * The default (light) values serve the staff dashboard; `.theme-brand` (the
+ * public website) swaps them for the dark brand palette further down.
+ */
 @theme {
-  --color-olive: #66734a;
-  --color-olive-dark: #525d3b;
-  --color-olive-light: #e9ebdd;
-  --color-ink: #171717;
+  /* The five official brand colours, for places that always use one of them. */
+  --color-brand-black: #0b0b0b;
+  --color-brand-olive: #6b7444;
+  --color-gold: #c9ae6a;
+  --color-orange: #e56a1e;
+  --color-offwhite: #f3efe6;
+
+  --color-olive: #6b7444;
+  --color-olive-dark: #565d36;
+  --color-olive-light: #e8e9dc;
+  --color-ink: #0b0b0b;
   --color-paper: #ffffff;
-  --color-cream: #f7f7f2;
-  /* #777777 fails WCAG AA on white (4.48:1); this slightly darker grey passes (5.0:1). */
-  --color-muted: #6e6e6e;
-  --color-line: #e3e3dc;
+  --color-cream: #f3efe6;
+  /* Passes WCAG AA on white and off-white. */
+  --color-muted: #66645e;
+  --color-line: #dedad0;
   --color-danger: #a63d32;
   --color-danger-light: #f8e9e7;
   --color-warning: #8a6116;
   --color-warning-light: #fbf3e2;
   --color-success: #4d6b3a;
 
-  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 1rem;
-  --shadow-card: 0 1px 2px rgb(23 23 23 / 0.04), 0 8px 24px rgb(23 23 23 / 0.06);
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(11 11 11 / 0.04), 0 8px 24px rgb(11 11 11 / 0.06);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-fade-in: fade-in 0.35s ease-out both;
   @keyframes fade-in {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
   }
+  --animate-rise: rise 1s var(--ease-out-soft) both;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(0.6em); }
+    to { opacity: 1; transform: none; }
+  }
+  --animate-kenburns: kenburns 14s ease-out both;
+  @keyframes kenburns {
+    from { transform: scale(1.12); }
+    to { transform: scale(1); }
+  }
+  --animate-marquee: marquee 36s linear infinite;
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+}
+
+/*
+ * The public website: deep black base, off-white text, champagne gold as the
+ * signature accent (buttons, links, selected states). Real olive is used for
+ * whole sections; burnt orange only for small details.
+ */
+.theme-brand {
+  --color-cream: #0b0b0b;
+  --color-paper: #161613;
+  --color-ink: #f3efe6;
+  --color-muted: #aaa597;
+  --color-line: #2c2b25;
+  --color-olive: #c9ae6a;
+  --color-olive-dark: #ddc58c;
+  --color-olive-light: #262819;
+  --color-danger: #f0907e;
+  --color-danger-light: #2d1714;
+  --color-warning: #e4b766;
+  --color-warning-light: #29200f;
+  --color-success: #a9bf86;
+  --shadow-card: 0 1px 0 rgb(243 239 230 / 0.04) inset, 0 18px 40px -20px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+/* Light (off-white) and olive sections inside the dark site re-tune the same tokens. */
+.theme-brand .theme-light {
+  --color-cream: #f3efe6;
+  --color-paper: #fbf9f4;
+  --color-ink: #0b0b0b;
+  --color-muted: #5f5d55;
+  --color-line: #d9d3c4;
+  --color-olive: #6b7444;
+  --color-olive-dark: #565d36;
+  --color-olive-light: #e5e6d6;
+  --color-danger: #a63d32;
+  --color-danger-light: #f8e9e7;
+  --eyebrow: #6b7444;
+  --shadow-card: 0 1px 2px rgb(11 11 11 / 0.05), 0 14px 32px -18px rgb(11 11 11 / 0.25);
+  color-scheme: light;
+}
+.theme-brand .theme-olive {
+  --color-muted: rgb(243 239 230 / 0.8);
+  --color-line: rgb(243 239 230 / 0.22);
+  --eyebrow: #f3efe6;
+}
+html:has(.theme-brand) {
+  background-color: #0b0b0b;
 }
 
 @layer base {
@@ -39,19 +113,79 @@
   }
   h1, h2, h3, h4 {
     @apply font-display tracking-tight;
-    font-variation-settings: 'opsz' 96;
   }
-  /* Keep anchor targets clear of the sticky header. */
+  /* Keep anchor targets clear of the fixed header. */
   section[id] {
-    scroll-margin-top: 4rem;
+    scroll-margin-top: 5rem;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-olive;
   }
+  ::selection {
+    background: #c9ae6a;
+    color: #0b0b0b;
+  }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+}
+
+@layer components {
+  /* Small letter-spaced label with a short line in front (brand: «økt bokstavavstand i små labels»). */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--eyebrow, var(--color-gold));
+  }
+  .eyebrow::before {
+    content: '';
+    width: 1.75rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-orange);
+  }
+
+  /* Film grain for a printed, analogue feel (brand: «halvtone og korn»). */
+  .grain { position: relative; isolation: isolate; }
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.08;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Small checkerboard field (brand: «bruk i avgrensede felt»). */
+  .checker {
+    background-image: conic-gradient(currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0);
+    background-size: 14px 14px;
+  }
+
+  /* Scroll reveal: content rises into place once it enters the screen (see useReveal). */
+  .reveal {
+    opacity: 0;
+    transform: translateY(2rem);
+    transition: opacity 0.9s var(--ease-out-soft), transform 0.9s var(--ease-out-soft);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+  .reveal.is-in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; }
+  }
+
+  /* Hero headline: each line slides up out of a mask. */
+  .line-mask { display: block; overflow: hidden; padding-bottom: 0.06em; }
+  .line-mask > span { display: block; animation: var(--animate-rise); animation-delay: var(--line-delay, 0s); }
 }
 
 /* React DayPicker theme */

@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
+import { addStudioDays, studioDayOfWeek, toStudioDate } from '@/lib/time'
 import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 
@@ -46,4 +47,17 @@ export async function as<T>(db: TestDb, user: string | null, fn: () => Promise<T
   } finally {
     await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false)`)
   }
+}
+
+/** AJ's example holiday in seed.sql – tests must not book inside it. */
+const SEED_HOLIDAY = { from: '2026-12-21', to: '2026-12-27' }
+
+/**
+ * A date at least `weeksAhead` weeks from today on the given weekday
+ * (0 = Sunday), skipping the seeded holiday week so tests pass whatever the date.
+ */
+export function upcomingDay(dayOfWeek: number, weeksAhead = 1): string {
+  let date = addStudioDays(toStudioDate(new Date()), 7 * weeksAhead)
+  while (studioDayOfWeek(date) !== dayOfWeek || (date >= SEED_HOLIDAY.from && date <= SEED_HOLIDAY.to)) date = addStudioDays(date, 1)
+  return date
 }

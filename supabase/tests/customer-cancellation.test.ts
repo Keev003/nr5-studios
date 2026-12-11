@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { addStudioDays, studioDateTime, studioDayOfWeek, toStudioDate } from '@/lib/time'
-import { ARTISTS, as, createTestDb, SERVICES, type TestDb } from './db'
+import { studioDateTime } from '@/lib/time'
+import { ARTISTS, as, createTestDb, SERVICES, upcomingDay, type TestDb } from './db'
 
 let db: TestDb
 beforeEach(async () => {
@@ -9,8 +9,7 @@ beforeEach(async () => {
 
 /** Books Shmoky on a Monday a week ahead and returns the booking's id and secret token. */
 async function bookOne(service = SERVICES.halfDay) {
-  let date = addStudioDays(toStudioDate(new Date()), 7)
-  while (studioDayOfWeek(date) !== 1) date = addStudioDays(date, 1)
+  const date = upcomingDay(1)
   const startsAt = studioDateTime(date, '10:00').toISOString()
   const res = await as(db, null, () =>
     db.query<{ r: { reference: string } }>(

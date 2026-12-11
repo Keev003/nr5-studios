@@ -5,11 +5,11 @@
  * age limits) live in Supabase; these are only display fallbacks.
  */
 export const studio = {
-  name: 'Nr5 Studios',
-  shortName: 'NR5 STUDIOS',
-  /** Set to the logo file (e.g. '/logo.svg' in /public) when the real logo arrives. */
-  logoUrl: null as string | null,
-  tagline: 'Personlig kunst. Permanent uttrykk.',
+  name: 'NR.5 Studios',
+  shortName: 'NR.5 STUDIOS',
+  /** Champagne-gold logo with transparent background (made from the brand master). Swap for an SVG when the vector file arrives. */
+  logoUrl: '/brand/nr5-logo-gold-sm.webp' as string | null,
+  tagline: 'Tattoo — Art — Culture',
   address: { street: 'Ammerudveien 22', postalCode: '0958', city: 'Oslo' },
   email: 'contact@nr5studios.no',
   /**

@@ -51,7 +51,7 @@ export default function CancelBookingPage() {
   if (state.kind === 'invalid') {
     return (
       <Container className="max-w-2xl py-16 sm:py-24">
-        <h1 className="text-3xl font-light sm:text-4xl">{c.title}</h1>
+        <h1 className="text-4xl font-bold uppercase leading-[0.95] sm:text-5xl">{c.title}</h1>
         <Alert tone="error" className="mt-8">{c.invalid}</Alert>
       </Container>
     )
@@ -90,7 +90,7 @@ export default function CancelBookingPage() {
       <Container className="max-w-2xl py-16 sm:py-24">
         <div className="text-center">
           <CheckCircle2 className="mx-auto size-16 text-olive" strokeWidth={1.5} aria-hidden />
-          <h1 className="mt-6 text-3xl font-light sm:text-4xl">{c.doneTitle}</h1>
+          <h1 className="mt-6 text-4xl font-bold uppercase leading-[0.95] sm:text-5xl">{c.doneTitle}</h1>
           <p className="mt-4 text-muted">{c.doneText}</p>
         </div>
         {summary}
@@ -133,7 +133,7 @@ export default function CancelBookingPage() {
 
   return (
     <Container className="max-w-2xl py-16 sm:py-24">
-      <h1 className="text-3xl font-light sm:text-4xl">{c.title}</h1>
+      <h1 className="text-4xl font-bold uppercase leading-[0.95] sm:text-5xl">{c.title}</h1>
       {summary}
 
       {!info.cancellable ? (

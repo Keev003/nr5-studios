@@ -21,15 +21,15 @@ const message = (e: unknown) => ERRORS[e instanceof Error ? e.message : ''] ?? '
 /** Login details to hand over to a new or reset user. Shown once. */
 function Credentials({ email, password }: { email: string; password: string }) {
   const toast = useToast()
-  const text = `Innlogging til Nr5 Studios-dashbordet\nAdresse: ${window.location.origin}/login\nE-post: ${email}\nMidlertidig passord: ${password}\n\nBytt passord under «Min profil» etter første innlogging.`
+  const text = `Innlogging til NR.5 Studios-dashbordet\nAdresse: ${window.location.origin}/login\nE-post: ${email}\nMidlertidig passord: ${password}\n\nBytt passord under «Min profil» etter første innlogging.`
   const body = encodeURIComponent(text)
   // "sms:?&body=" opens the Messages app with the text ready on both iPhone and Android.
   const smsHref = `sms:?&body=${body}`
-  const mailHref = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Din innlogging til Nr5 Studios')}&body=${body}`
+  const mailHref = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Din innlogging til NR.5 Studios')}&body=${body}`
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
   const copy = () => void navigator.clipboard.writeText(text).then(() => toast.success('Kopiert.'))
-  const share = () => void navigator.share({ title: 'Innlogging til Nr5 Studios', text }).catch(() => {})
+  const share = () => void navigator.share({ title: 'Innlogging til NR.5 Studios', text }).catch(() => {})
 
   return (
     <div className="space-y-3">

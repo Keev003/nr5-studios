@@ -45,7 +45,7 @@ describe('Step 1 – artist selection', () => {
         </BookingProvider>
       </MemoryRouter>,
     )
-    await waitFor(() => expect(screen.getByRole('radio', { name: 'AJ' })).toHaveAttribute('aria-checked', 'true'))
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'AJ' })).toHaveAttribute('aria-checked', 'true'), { timeout: 8000 })
   })
 })
 

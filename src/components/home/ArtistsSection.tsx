@@ -10,10 +10,10 @@ export function ArtistsSection() {
   const galleries = usePublicGalleries()
 
   return (
-    <Section id="artister" eyebrow={t.home.artistsEyebrow} title={t.home.artistsTitle} intro={t.home.artistsIntro}>
-      <div className="grid gap-8 md:grid-cols-2">
-        {artists.map((a) => (
-          <ArtistCard key={a.slug} artist={a} hasGallery={Boolean(galleries[a.slug]?.length)} />
+    <Section id="artister" tone="surface" eyebrow={t.home.artistsEyebrow} title={t.home.artistsTitle} intro={t.home.artistsIntro}>
+      <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
+        {artists.map((a, i) => (
+          <ArtistCard key={a.slug} artist={a} index={i} hasGallery={Boolean(galleries[a.slug]?.length)} />
         ))}
       </div>
     </Section>
