@@ -86,7 +86,7 @@ export function Header() {
                   aria-current={isCurrent(item.to) ? 'page' : undefined}
                   className={cn(
                     'relative font-display text-xs font-semibold uppercase tracking-[0.2em] transition-colors hover:text-gold',
-                    'after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100',
+                    'after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-orange after:transition-transform after:duration-300 hover:after:scale-x-100',
                     isCurrent(item.to) ? 'text-gold after:scale-x-100' : 'text-ink',
                   )}
                 >

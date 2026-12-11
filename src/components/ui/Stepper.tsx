@@ -40,7 +40,7 @@ export function Stepper({ steps, current, onStepClick }: StepperProps) {
                   className={cn(
                     'flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold transition-colors',
                     done && 'border-olive bg-olive text-paper group-hover:bg-olive-dark',
-                    active && 'border-olive bg-paper text-olive',
+                    active && 'border-orange bg-paper text-orange',
                     !done && !active && 'border-line bg-paper text-muted',
                   )}
                 >

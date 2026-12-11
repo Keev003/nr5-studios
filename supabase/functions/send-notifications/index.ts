@@ -413,7 +413,8 @@ export function renderEmail(c: Content, lang: Lang, siteUrl = 'https://www.nr5st
     `<td width="132" style="width:132px;padding:9px 16px 9px 0;font-family:${B.display};font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:${B.muted};vertical-align:top">${esc(k)}</td>`
   const tableRows = (rows: [string, string][]) =>
     rows
-      .map(([k, v]) => `<tr>${label(k)}<td style="padding:8px 0;font-size:14px;line-height:1.5;color:${B.offwhite};border-bottom:1px solid ${B.line}">${esc(v).replace(/\n/g, '<br>')}</td></tr>`)
+      // The status line is the one thing to notice: burnt orange, the brand's small energy point.
+      .map(([k, v]) => `<tr>${label(k)}<td style="padding:8px 0;font-size:14px;line-height:1.5;color:${k === 'Status' ? B.orange : B.offwhite};${k === 'Status' ? 'font-weight:600;' : ''}border-bottom:1px solid ${B.line}">${esc(v).replace(/\n/g, '<br>')}</td></tr>`)
       .join('')
   const table = (rows: [string, string][]) =>
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;margin:24px 0 8px;border-top:1px solid ${B.line}">${tableRows(rows)}</table>`
