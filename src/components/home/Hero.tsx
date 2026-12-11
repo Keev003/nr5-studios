@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarCheck, MapPin, Users } from 'lucide-react'
-import { ButtonLink, Container, InstagramIcon } from '@/components/ui'
+import { AccentEnd, ButtonLink, Container, InstagramIcon } from '@/components/ui'
 import { logoFiles } from '@/components/layout/logoFiles'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useI18n } from '@/i18n/useI18n'
@@ -48,7 +48,7 @@ export function Hero() {
             <h1 id="hero-heading" className="mt-6 font-display text-[clamp(3.6rem,13vw,9.5rem)] font-bold uppercase leading-[0.86] tracking-[-0.035em]">
               {lines.map((line, i) => (
                 <span key={line} className="line-mask" style={{ '--line-delay': `${0.1 + i * 0.12}s` } as CSSProperties}>
-                  <span className={cn(i === lines.length - 1 && 'text-gold')}>{line} </span>
+                  <span className={cn(i === lines.length - 1 && 'text-gold')}><AccentEnd text={line} /> </span>
                 </span>
               ))}
             </h1>

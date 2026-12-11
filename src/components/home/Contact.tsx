@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarCheck, MapPin } from 'lucide-react'
-import { ButtonLink, Container, FacebookIcon, InstagramIcon, Section } from '@/components/ui'
+import { AccentEnd, ButtonLink, Container, FacebookIcon, InstagramIcon, Section } from '@/components/ui'
 import { useI18n } from '@/i18n/useI18n'
 import { studio } from '@/lib/config'
 
@@ -20,7 +20,7 @@ export function Contact() {
             className="group mt-3 inline-flex max-w-full items-center gap-3 break-all font-display text-3xl font-bold tracking-tight transition-colors hover:text-gold sm:text-5xl"
           >
             {studio.email}
-            <ArrowUpRight className="size-8 shrink-0 text-gold transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 sm:size-10" aria-hidden />
+            <ArrowUpRight className="size-8 shrink-0 text-orange transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 sm:size-10" aria-hidden />
           </a>
         </div>
         <ul className="reveal divide-y divide-line border-y border-line">
@@ -80,7 +80,7 @@ export function CtaBand() {
         <div>
           <p className="eyebrow mb-5">{studio.tagline}</p>
           <h2 id="cta-heading" className="max-w-3xl text-5xl font-bold uppercase leading-[0.92] sm:text-6xl lg:text-7xl">
-            {t.home.ctaTitle}
+            <AccentEnd text={t.home.ctaTitle} />
           </h2>
           <p className="mt-5 max-w-md text-lg text-muted">{t.home.ctaText}</p>
         </div>

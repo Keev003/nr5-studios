@@ -25,7 +25,7 @@ export function ArtistCard({ artist, hasGallery, index = 0 }: { artist: ArtistPr
           <p className="font-display text-xs font-semibold uppercase tracking-[0.24em] text-gold">{artist.role[lang]}</p>
           <h3 className="mt-2 font-display text-5xl font-bold uppercase leading-none tracking-tight text-offwhite sm:text-6xl">{artist.name}</h3>
         </div>
-        <span aria-hidden className="absolute right-5 top-5 font-display text-sm font-semibold tracking-[0.2em] text-offwhite/70">
+        <span aria-hidden className="absolute right-5 top-5 rounded-full bg-brand-black/70 px-2.5 py-1 font-display text-xs font-bold tracking-[0.2em] text-orange backdrop-blur">
           {String(index + 1).padStart(2, '0')}
         </span>
       </div>

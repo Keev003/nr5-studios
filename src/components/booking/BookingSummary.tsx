@@ -42,7 +42,7 @@ export function BookingSummary({ artist, service, startsAt }: BookingSummaryProp
       {service && (
         <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
           <span className="text-sm text-muted">{t.booking.estimatedPriceLabel}</span>
-          <span className="text-lg font-semibold">{formatPrice(service.priceNok, lang)}</span>
+          <span className="font-display text-xl font-bold text-orange">{formatPrice(service.priceNok, lang)}</span>
         </div>
       )}
     </aside>
