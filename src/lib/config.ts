@@ -20,7 +20,7 @@ export const studio = {
   openingHours: [] as { days: 'weekdays' | 'saturday' | 'sunday'; hours: string | null }[],
   /** Full profile links, e.g. 'https://www.instagram.com/nr5studios'. Icons only show for links that are set. */
   social: {
-    instagram: null as string | null,
+    instagram: 'https://www.instagram.com/nr5studios/' as string | null,
     facebook: null as string | null,
   },
   timeZone: 'Europe/Oslo',
