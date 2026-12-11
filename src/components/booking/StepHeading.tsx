@@ -11,7 +11,7 @@ export function StepHeading({ title, children }: { title: string; children?: Rea
   }, [])
   return (
     <header className="mb-6 sm:mb-8">
-      <h2 ref={ref} tabIndex={-1} className="text-2xl font-light outline-none sm:text-3xl">
+      <h2 ref={ref} tabIndex={-1} className="text-3xl font-bold uppercase leading-[0.95] outline-none sm:text-4xl">
         {title}
       </h2>
       {children && <p className="mt-2 text-muted">{children}</p>}

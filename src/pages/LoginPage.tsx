@@ -61,7 +61,7 @@ export default function LoginPage() {
   usePageTitle(t.login.title)
   return (
     <Container className="max-w-md py-16 sm:py-24">
-      <h1 className="text-3xl font-light">{t.login.title}</h1>
+      <h1 className="text-3xl font-bold uppercase leading-[0.95]">{t.login.title}</h1>
       <p className="mt-2 text-muted">{t.login.intro}</p>
       <Card className="mt-8 p-6 sm:p-8">
         <LoginForm />

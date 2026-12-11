@@ -9,8 +9,6 @@ export const heroVideo = {
 } as const
 
 export const images = {
-  // The studio's gold logo on olive (public/brand, black frame cropped off).
-  about: '/brand/nr5-logo-gold.jpg',
   // The studio's own artist photos (public/artists).
   shmoky: '/artists/shmoky.jpg',
   aj: '/artists/aj.jpg',

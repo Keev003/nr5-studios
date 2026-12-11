@@ -1,13 +1,8 @@
 // @vitest-environment node
-import { addStudioDays, studioDateTime, studioDayOfWeek, toStudioDate } from '@/lib/time'
-import { ARTISTS, as, createTestDb, SERVICES, USERS, type TestDb } from './db'
+import { studioDateTime, toStudioDate } from '@/lib/time'
+import { ARTISTS, as, createTestDb, SERVICES, upcomingDay, USERS, type TestDb } from './db'
 
-/** A date at least a week ahead that falls on the given weekday (0 = Sunday). */
-function upcoming(dayOfWeek: number, weeksAhead = 1): string {
-  let date = addStudioDays(toStudioDate(new Date()), 7 * weeksAhead)
-  while (studioDayOfWeek(date) !== dayOfWeek) date = addStudioDays(date, 1)
-  return date
-}
+const upcoming = upcomingDay
 
 const monday = upcoming(1)
 const wednesday = upcoming(3)

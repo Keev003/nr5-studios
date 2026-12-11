@@ -126,7 +126,7 @@ export default function PrivacyPage() {
   return (
     <Container className="max-w-3xl py-16 sm:py-24">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-olive">{c.updated}</p>
-      <h1 className="mt-3 text-3xl font-light sm:text-4xl">{c.title}</h1>
+      <h1 className="mt-3 text-4xl font-bold uppercase leading-[0.95] sm:text-5xl">{c.title}</h1>
       <p className="mt-4 rounded-lg bg-warning-light px-3 py-2 text-sm text-warning">{c.draft}</p>
       <div className="mt-10 space-y-8 leading-relaxed text-muted">
         {c.sections.map((s) => (

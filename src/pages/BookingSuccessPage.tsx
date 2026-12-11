@@ -39,7 +39,7 @@ export default function BookingSuccessPage() {
     <Container className="max-w-2xl py-16 sm:py-24">
       <div className="text-center">
         <CheckCircle2 className="mx-auto size-16 text-olive" strokeWidth={1.5} aria-hidden />
-        <h1 className="mt-6 text-3xl font-light sm:text-4xl">{pending ? t.success.titlePending : t.success.titleConfirmed}</h1>
+        <h1 className="mt-6 text-4xl font-bold uppercase leading-[0.95] sm:text-5xl">{pending ? t.success.titlePending : t.success.titleConfirmed}</h1>
         <p className="mt-4 text-muted">
           {t.success.reference} <span className="font-mono text-lg font-semibold tracking-wider text-ink">{reference}</span>
         </p>

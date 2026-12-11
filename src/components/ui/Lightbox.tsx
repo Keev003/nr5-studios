@@ -30,7 +30,7 @@ export function Lightbox({ images, index, onChange }: LightboxProps) {
   }, [index])
 
   const step = (delta: number) => index !== null && onChange((index + delta + count) % count)
-  const button = 'flex size-12 items-center justify-center rounded-full bg-paper/10 text-paper hover:bg-paper/20'
+  const button = 'flex size-12 items-center justify-center rounded-full bg-offwhite/10 text-offwhite hover:bg-offwhite/20'
 
   return (
     <dialog
@@ -42,12 +42,12 @@ export function Lightbox({ images, index, onChange }: LightboxProps) {
       }}
       onClick={(e) => e.target === e.currentTarget && onChange(null)}
       aria-label={t.home.lightbox}
-      className="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-ink/90"
+      className="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-brand-black/95"
     >
       {current && (
         <figure className="relative flex max-h-[92svh] w-[min(92vw,1100px)] flex-col items-center">
           <img src={current.src} alt={current.alt} className="max-h-[78svh] w-auto rounded-xl object-contain" />
-          <figcaption className="mt-3 text-center text-sm text-paper/80">
+          <figcaption className="mt-3 text-center text-sm text-offwhite/80">
             {current.caption ?? current.alt} ({(index ?? 0) + 1}/{count})
           </figcaption>
           <div className="mt-4 flex gap-3">

@@ -22,7 +22,7 @@ export function RouteError() {
   return (
     <Container className="max-w-lg py-24 text-center">
       <AlertTriangle className="mx-auto size-10 text-warning" aria-hidden />
-      <h1 className="mt-4 text-3xl font-light">{t.errorPage.title}</h1>
+      <h1 className="mt-4 text-3xl font-bold uppercase leading-[0.95]">{t.errorPage.title}</h1>
       <p className="mt-3 text-muted">{t.errorPage.text}</p>
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <Button onClick={() => window.location.reload()}>

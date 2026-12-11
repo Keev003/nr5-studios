@@ -50,17 +50,17 @@ export function HeroVideo({ className, backdrop = false }: { className?: string;
   }
 
   return (
-    <div className={cn('overflow-hidden bg-ink', !className?.includes('absolute') && 'relative', className)}>
+    <div className={cn('overflow-hidden bg-brand-black', !className?.includes('absolute') && 'relative', className)}>
       {still ? (
         <>
-          <img src={heroVideo.poster} alt="" className={cn('size-full object-cover', backdrop && 'opacity-60')} />
-          {backdrop && <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/20" />}
+          <img src={heroVideo.poster} alt="" className={cn('size-full object-cover', backdrop && 'opacity-70')} />
+          {backdrop && <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand-black via-brand-black/70 to-brand-black/40" />}
         </>
       ) : (
         <>
           <video
             ref={ref}
-            className={cn('size-full object-cover', backdrop && 'opacity-60')}
+            className={cn('size-full object-cover', backdrop && 'opacity-70')}
             poster={heroVideo.poster}
             autoPlay
             muted
@@ -75,13 +75,13 @@ export function HeroVideo({ className, backdrop = false }: { className?: string;
             <source src={heroVideo.mp4} type="video/mp4" />
           </video>
           {/* As a backdrop the text sits on top, so darken it for contrast. */}
-          {backdrop && <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/20" />}
+          {backdrop && <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand-black via-brand-black/70 to-brand-black/40" />}
           <button
             type="button"
             onClick={toggle}
             aria-label={paused ? t.home.playVideo : t.home.pauseVideo}
             title={paused ? t.home.playVideo : t.home.pauseVideo}
-            className="absolute bottom-4 right-4 z-20 flex size-11 items-center justify-center rounded-full bg-ink/60 text-paper backdrop-blur transition-colors hover:bg-ink/80"
+            className={cn('absolute z-20 flex size-11', backdrop ? 'right-4 top-20 sm:top-24' : 'bottom-4 right-4', ' items-center justify-center rounded-full bg-brand-black/60 text-offwhite backdrop-blur transition-colors hover:bg-brand-black/80')}
           >
             {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
           </button>

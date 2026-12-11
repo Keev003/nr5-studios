@@ -37,7 +37,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { signOut } = useAuth()
   return (
     <div className="flex h-full flex-col gap-6 p-5">
-      <Logo />
+      <Logo tone="olive" className="self-start" />
       <ArtistScope />
       <nav aria-label="Dashbordmeny" className="flex-1">
         <ul className="space-y-1">

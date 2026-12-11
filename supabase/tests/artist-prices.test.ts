@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { addStudioDays, studioDateTime, studioDayOfWeek, toStudioDate } from '@/lib/time'
-import { ARTISTS, as, createTestDb, SERVICES, USERS, type TestDb } from './db'
+import { studioDateTime } from '@/lib/time'
+import { ARTISTS, as, createTestDb, SERVICES, upcomingDay, USERS, type TestDb } from './db'
 
 let db: TestDb
 beforeEach(async () => {
@@ -12,8 +12,7 @@ const priceOf = async (artist: string, service: string) =>
 
 /** Books the given artist on their next working Monday/Tuesday and returns the stored price. */
 async function bookedPrice(artist: string, dayOfWeek: number) {
-  let date = addStudioDays(toStudioDate(new Date()), 7)
-  while (studioDayOfWeek(date) !== dayOfWeek) date = addStudioDays(date, 1)
+  const date = upcomingDay(dayOfWeek)
   const res = await as(db, null, () =>
     db.query<{ r: { priceNok: number } }>(
       `select public.create_booking($1,$2,$3,'Kari Nordmann','kari@example.com','+47 400 00 000','1990-01-01','Arm','En liten rose med linjer',null,true,'2026-11-04',null,'nb','Storgata 1','0155','Oslo') as r`,
