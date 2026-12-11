@@ -8,7 +8,7 @@
 //
 // Secrets (Supabase → Edge Functions → Secrets):
 //   RESEND_API_KEY        required
-//   EMAIL_FROM            e.g. "Nr5 Studios <booking@nr5studios.no>" (default: Resend test sender)
+//   EMAIL_FROM            e.g. "NR.5 Studios <booking@nr5studios.no>" (default: Resend test sender)
 //   EMAIL_TEST_RECIPIENT  optional: deliver *every* email here instead (Resend test mode)
 //   SITE_URL              e.g. https://nr5studios.no (links in emails)
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
@@ -16,9 +16,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
 // ----------------------------------------------------------------- studio info
 // Mirrors src/lib/config.ts.
 export const STUDIO = {
-  name: 'Nr5 Studios',
+  name: 'NR.5 Studios',
   address: 'Ammerudveien 22, 0958 Oslo',
   email: 'contact@nr5studios.no',
+  instagram: 'https://www.instagram.com/nr5studios/',
   timeZone: 'Europe/Oslo',
 }
 
@@ -393,29 +394,72 @@ export function composeContent(n: Notification, b: BookingDetails, s: Settings, 
 
 const absolute = (url: string, siteUrl: string) => (/^https?:\/\//.test(url) ? url : `${siteUrl}${url.startsWith('/') ? '' : '/'}${url}`)
 
-export function renderEmail(c: Content, lang: Lang): { html: string; text: string } {
+// Brand book v2.0 colours and fonts. Web fonts load in Apple Mail and iOS; elsewhere the fallbacks apply.
+const BRAND = {
+  black: '#0b0b0b',
+  surface: '#161613',
+  gold: '#c9ae6a',
+  offwhite: '#f3efe6',
+  muted: '#aaa597',
+  line: '#2c2b25',
+  orange: '#e56a1e',
+  display: "'Space Grotesk',Helvetica,Arial,sans-serif",
+  body: "Inter,Helvetica,Arial,sans-serif",
+}
+
+export function renderEmail(c: Content, lang: Lang, siteUrl = 'https://www.nr5studios.no'): { html: string; text: string } {
+  const B = BRAND
+  const label = (k: string) =>
+    `<td width="132" style="width:132px;padding:9px 16px 9px 0;font-family:${B.display};font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:${B.muted};vertical-align:top">${esc(k)}</td>`
   const tableRows = (rows: [string, string][]) =>
     rows
-      .map(([k, v]) => `<tr><td width="130" style="width:130px;padding:6px 16px 6px 0;color:#6e6e6e;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;color:#171717">${esc(v).replace(/\n/g, '<br>')}</td></tr>`)
+      .map(([k, v]) => `<tr>${label(k)}<td style="padding:8px 0;font-size:14px;line-height:1.5;color:${B.offwhite};border-bottom:1px solid ${B.line}">${esc(v).replace(/\n/g, '<br>')}</td></tr>`)
       .join('')
-  const rowsHtml = tableRows(c.rows)
+  const table = (rows: [string, string][]) =>
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;margin:24px 0 8px;border-top:1px solid ${B.line}">${tableRows(rows)}</table>`
+  const eyebrow = (t: string) =>
+    `<p style="margin:0 0 12px;font-family:${B.display};font-size:11px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:${B.gold}"><span style="color:${B.orange}">&#8212;&#8212;</span>&nbsp;&nbsp;${esc(t)}</p>`
+  const button = (href: string, text: string) =>
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 4px"><tr><td bgcolor="${B.gold}" style="border-radius:999px;background:${B.gold}"><a href="${esc(href)}" style="display:inline-block;padding:14px 28px;font-family:${B.display};font-size:14px;font-weight:600;letter-spacing:0.4px;color:${B.black};text-decoration:none;border-radius:999px">${esc(text)} &rarr;</a></td></tr></table>`
+  const ghostButton = (href: string, text: string) =>
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px 0 0"><tr><td style="border:1px solid ${B.muted};border-radius:999px"><a href="${esc(href)}" style="display:inline-block;padding:11px 24px;font-family:${B.display};font-size:13px;font-weight:600;color:${B.offwhite};text-decoration:none;border-radius:999px">${esc(text)}</a></td></tr></table>`
+
   const detailsHtml = c.details
-    ? `<h2 style="margin:28px 0 0;font-family:Georgia,serif;font-weight:400;font-size:19px;color:#171717">${esc(c.details.heading)}</h2>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:12px 0 20px;font-size:14px;line-height:1.5;border-top:1px solid #e3e3dc;padding-top:12px;width:100%">${tableRows(c.details.rows)}</table>`
+    ? `<div style="height:20px;line-height:20px">&nbsp;</div>${eyebrow(c.details.heading)}${table(c.details.rows).replace('margin:24px 0 8px', 'margin:4px 0 8px')}`
     : ''
-  // No card or coloured frame: a centred column of text on white, with room on both sides.
-  const html = `<!doctype html><html lang="${lang}"><body style="margin:0;padding:0;background:#ffffff;font-family:Helvetica,Arial,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:32px 24px">
+  const cancelHtml = c.cancelLink
+    ? `<p style="margin:32px 0 0;padding-top:24px;border-top:1px solid ${B.line};font-size:13px;line-height:1.6;color:${B.muted}">${esc(lang === 'en' ? 'Can’t make it?' : 'Kan du ikke komme?')}</p>${ghostButton(c.cancelLink.href, c.cancelLink.label)}`
+    : ''
+  const tagline = 'Tattoo &#8212; Art &#8212; Culture'
+
+  // Deep black page, logo on top, a centred column with room on both sides (brand book: info/booking = black with off-white text).
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<title>${esc(c.heading)}</title></head>
+<body bgcolor="${B.black}" style="margin:0;padding:0;background:${B.black};color:${B.offwhite};font-family:${B.body};-webkit-font-smoothing:antialiased">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${B.black}" style="background:${B.black}"><tr><td align="center" style="padding:40px 24px 48px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;text-align:left">
-<tr><td style="padding:0 0 16px;border-bottom:1px solid #e3e3dc;color:#171717;font-family:Georgia,serif;font-size:16px;letter-spacing:2px">NR5 STUDIOS</td></tr>
-<tr><td style="padding:24px 0 0">
-<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:400;font-size:26px;color:#171717">${esc(c.heading)}</h1>
-${c.intro.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#171717">${esc(p)}</p>`).join('')}
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0;font-size:14px;line-height:1.5;border-top:1px solid #e3e3dc;padding-top:12px;width:100%">${rowsHtml}</table>
-${detailsHtml}${c.link ? `<p style="margin:24px 0"><a href="${esc(c.link.href)}" style="display:inline-block;background:#66734a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:14px">${esc(c.link.label)}</a></p>` : ''}
-${c.notes.map((p) => `<p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:#6e6e6e">${esc(p)}</p>`).join('')}
-${c.cancelLink ? `<p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #e3e3dc;font-size:13px;line-height:1.6;color:#6e6e6e">${esc(lang === 'en' ? 'Can’t make it?' : 'Kan du ikke komme?')}</p><p style="margin:8px 0 0"><a href="${esc(c.cancelLink.href)}" style="display:inline-block;border:1px solid #171717;color:#171717;text-decoration:none;padding:10px 22px;border-radius:999px;font-size:14px">${esc(c.cancelLink.label)}</a></p>` : ''}
-</td></tr></table></td></tr></table></body></html>`
+<tr><td style="padding:0 0 32px"><a href="${esc(siteUrl)}" style="text-decoration:none"><img src="${esc(siteUrl)}/brand/nr5-email-logo.png" width="120" height="53" alt="NR.5 STUDIOS" style="display:block;width:120px;height:auto;border:0;color:${B.gold};font-family:${B.display};font-size:18px;font-weight:700;letter-spacing:2px"></a></td></tr>
+<tr><td style="padding:0">
+${eyebrow('NR.5 Studios')}
+<h1 style="margin:0 0 20px;font-family:${B.display};font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-0.5px;text-transform:uppercase;color:${B.offwhite}">${esc(c.heading)}</h1>
+${c.intro.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:${B.offwhite}">${esc(p)}</p>`).join('')}
+${table(c.rows)}
+${detailsHtml}
+${c.link ? button(c.link.href, c.link.label) : ''}
+<div style="height:16px;line-height:16px">&nbsp;</div>
+${c.notes.map((p) => `<p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:${B.muted}">${esc(p)}</p>`).join('')}
+${cancelHtml}
+</td></tr>
+<tr><td style="padding:40px 0 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${B.line}"><tr><td style="padding:20px 0 0;font-size:12px;line-height:1.7;color:${B.muted}">
+<span style="font-family:${B.display};font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:${B.gold}">${tagline}</span><br>
+${esc(STUDIO.name)} &middot; ${esc(STUDIO.address)}<br>
+<a href="mailto:${esc(STUDIO.email)}" style="color:${B.muted};text-decoration:underline">${esc(STUDIO.email)}</a> &middot; <a href="${esc(STUDIO.instagram)}" style="color:${B.muted};text-decoration:underline">Instagram</a>
+</td></tr></table>
+</td></tr>
+</table></td></tr></table></body></html>`
   const text = [
     c.heading,
     '',
@@ -437,7 +481,7 @@ export function buildEmail(n: Notification, b: BookingDetails, s: Settings, opts
   if (!to) return null
   const content = composeContent(n, b, s, opts.siteUrl)
   const lang: Lang = n.recipient === 'customer' ? b.language : 'nb'
-  const { html, text } = renderEmail(content, lang)
+  const { html, text } = renderEmail(content, lang, opts.siteUrl)
   const ics = content.ics
     ? {
         method: content.ics,
@@ -525,7 +569,7 @@ export async function handler(req: Request): Promise<Response> {
   const apiKey = Deno.env.get('RESEND_API_KEY')
   // Without a key nothing is claimed, so queued emails wait until it is configured.
   if (!apiKey) return json({ error: 'email_not_configured' }, 503)
-  const from = Deno.env.get('EMAIL_FROM') || 'Nr5 Studios <onboarding@resend.dev>'
+  const from = Deno.env.get('EMAIL_FROM') || 'NR.5 Studios <onboarding@resend.dev>'
   const testRecipient = Deno.env.get('EMAIL_TEST_RECIPIENT') || undefined
   const siteUrl = (Deno.env.get('SITE_URL') || 'http://localhost:5173').replace(/\/$/, '')
 
